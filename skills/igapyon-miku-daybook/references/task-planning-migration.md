@@ -37,8 +37,10 @@ Backlog tasks can retain a complete, partial, or provisional reference period. D
 6. For a requested adoption or multi-record migration, generate a representative day-plan into a separate output root, for example:
 
    ```sh
-   node scripts/generate-day-plan.mjs --date YYYY-MM-DD --output-root workplace/task-planning-preview
+   node scripts/generate-day-plan.mjs --date YYYY-MM-DD --output-root workplace/YYYYMMDD/task-planning-preview
    ```
+
+   Use a preview date that exercises migrated records for `YYYY-MM-DD` and the work start date in Asia/Tokyo for `YYYYMMDD`. Choose the output root using [Temporary work files](../SKILL.md#temporary-work-files). If the project root differs from the daybook root, use an absolute output path.
 
    Confirm that planned tasks remain in the appropriate date groups, Backlog appears only in its own section, incomplete Backlog dates are not reported as date-review errors, schedules are unaffected, and source task bytes did not change during generation.
 7. Review the task diff and generated preview. Explain that old tasks without the field remain planned, and that only the requested records were classified.

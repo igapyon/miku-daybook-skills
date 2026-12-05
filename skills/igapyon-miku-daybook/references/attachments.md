@@ -78,7 +78,7 @@ Keep retention state separate from task completion. A completed transcription ma
 
 ## Temporary source and conversion files
 
-Keep source copies, page images, OCR output, and conversion intermediates outside Git-managed paths. A `workplace/` directory may be used only after confirming that the specific path is ignored by Git. If that cannot be confirmed, use a temporary directory outside the repository. Do not rely on the directory name alone.
+Keep source copies, page images, OCR output, and conversion intermediates outside Git-managed paths. Follow [Temporary work files](../SKILL.md#temporary-work-files) for the dated `workplace/` layout, the Git ignore check, and the fallback outside the repository.
 
 Do not copy originals or intermediate files into `attachments/` and remove them later; `git add --all` could capture them. Work from the temporary source and retain only the text selected under the preference order above. A file in `workplace/` remains a working copy even if its name says “final” or the task is done. Record an unresolved durable destination as described above; a working path does not substitute for a permanent reference. This policy does not authorize deleting working copies.
 

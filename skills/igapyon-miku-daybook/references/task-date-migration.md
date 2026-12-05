@@ -41,10 +41,12 @@ The bundled generator reads old keys as aliases while migration is in progress. 
 7. Review the diff for date meaning and preserved metadata. Then generate a representative day-plan into a separate output root so canonical snapshots are not overwritten:
 
    ```sh
-   node scripts/generate-day-plan.mjs --date YYYY-MM-DD --output-root workplace/task-date-migration-preview
+   node scripts/generate-day-plan.mjs --date YYYY-MM-DD --output-root workplace/YYYYMMDD/task-date-migration-preview
    ```
 
-   Replace `YYYY-MM-DD` with a date that exercises migrated records. Check that a task appears while the target date is inside its period, upcoming start/end and overdue sections are appropriate, incomplete periods appear under `日程要確認`, and source task files are unchanged by generation. This check does not require posting an Issue comment or dispatching a workflow.
+   Use a preview date that exercises migrated records for `YYYY-MM-DD` and the work start date in Asia/Tokyo for `YYYYMMDD`. Choose the output root using [Temporary work files](../SKILL.md#temporary-work-files). If the project root differs from the daybook root, use an absolute output path.
+
+   Check that a task appears while the target date is inside its period, upcoming start/end and overdue sections are appropriate, incomplete periods appear under `日程要確認`, and source task files are unchanged by generation. This check does not require posting an Issue comment or dispatching a workflow.
 8. Once all records are migrated and reviewed, remove the old `planned_date` and `due` keys. Keep their history and any separate deadline meaning in the task body. You may migrate incrementally while both generator keys remain supported, provided duplicate old/new values agree.
 
 There is no automatic data migration command in this bundle. The alias reader supports a staged transition; the daybook owner edits their own task records. Ask the daybook skill to help classify or update records when review of many tasks is useful, and approve the resulting per-record changes before applying them.

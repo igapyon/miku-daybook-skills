@@ -57,6 +57,16 @@ Once an operation is known, read only the records and supporting material needed
 
 During active use, at the start of each substantive topic, consider whether existing daybook records help interpret the user's meaning before forming the answer. Use the conversation and relevant records as context, including implied references without a task-id; consult further records only as needed. A topic change does not itself erase that context. Follow [topic context](references/activity-capture.md#interpret-a-new-topic-in-context) for scoped reads and uncertain connections. Keep the current request authoritative, and do not turn a speculative connection into a confirmed task association, task edit, or activity merge.
 
+## Temporary work files
+
+Use `workplace/YYYYMMDD/` under the project root for temporary work files by default. Use the work start date in Asia/Tokyo as the first level under `workplace/` so the files can be cleaned up together by date. Follow any destination specified by the user or required by the applicable workflow or CLI. In a Git repository, confirm that the specific path is ignored before writing; if you cannot confirm it, use a temporary directory outside the repository.
+
+- Put temporary scripts in `workplace/YYYYMMDD/scripts/` regardless of language or extension.
+- Group files for a specific skill under `workplace/YYYYMMDD/<skill>/`, and put that skill's temporary scripts in `workplace/YYYYMMDD/<skill>/scripts/`. For example, use `workplace/YYYYMMDD/miku-scm/scripts/` for temporary scripts specific to miku-scm.
+- Add operation and run subdirectories when needed, for example `workplace/YYYYMMDD/<skill>/<operation>/<run>/`. Reuse the original run directory for retries and recovery, even on a later date.
+
+Keep files needed to resume or recover work available until that work is complete. For durable storage, follow [attachments.md](references/attachments.md#durable-references-and-undecided-storage).
+
 ## Activity capture during active use
 
 Activity is the common record of meaningful conversation progress, user-provided URLs, and operation outcomes during active daybook use. In the default **Checkpoint Mode**, save the relevant unsaved material at a meaningful work boundary, such as a finding, decision, pause, or topic change. In **Detailed Activity Mode**, save at each meaningful group of attempts or commands. Before sending a final reply, handle any save due under the current mode. Follow [Save and report the record](references/activity-capture.md#save-and-report-the-record) when a save fails or its outcome is uncertain.
