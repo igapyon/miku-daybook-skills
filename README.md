@@ -20,7 +20,7 @@ AIはそれらと未完了の `todo` を見て、最初の一歩を提案しま�
 
 ## project root と daybook root
 
-daybook を使う最初の操作で、`launch root` の名前から `project root` と `daybook root` を決めます。
+スキル起動時に、利用者の指定と `launch root` の名前から `project root` と `daybook root` を特定します。特定できない root は、具体的な操作で必要になったときに確認します。
 
 - `launch root` は、起動した場所を含む Git リポジトリのルートです。Git 管理外では、開いている作業ルートを使います。
 - `project root` は、調査や修正などの作業を行うルートです。
@@ -56,6 +56,19 @@ Git 管理外の `daybook root` では、task ID を作成前に `task-ids/` に
 たとえば別のリポジトリで並び順を修正したあとに `miku-scm git add commit` を頼むと、AIは作業の文脈から修正先を選び、対象のパスとブランチを示してからコミットします。
 `miku-scm draft recommit` を続けて頼むと、同じ作業先の差分から PR 文面を作り、その文面でローカルのコミットをまとめ直します。
 次の会話でも、daybook の記録から作業先と調査の続きをたどれます。
+
+## Daybook の設定
+
+activity の設定は `project root` の `README.md` に書き、activity は `daybook root` に保存します。`project root` が初めて確定したときや変わったときに、その README の設定を読み込みます。README や設定項目がなければ、該当する値は `false` です。
+
+```markdown
+## Daybook settings
+
+- `activity_record_clock_times`: false
+- `detailed_activity_mode`: false
+```
+
+`activity_record_clock_times` を `true` にすると、根拠のある開始・終了・発生時刻を activity に記録できます。`detailed_activity_mode` を `true` にすると、そのプロジェクトで詳細モードを初期値として使います。会話中の明示指示は、その対象範囲で設定より優先します。
 
 ## 導入
 

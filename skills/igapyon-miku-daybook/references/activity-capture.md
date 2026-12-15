@@ -10,9 +10,26 @@ Activity capture is part of normal active work. Todo-only, task-only, and topic-
 
 Explicit no-recording, read-only, or named-file-only instructions take precedence over either mode, including an otherwise due save. “Operate only on this task” limits the work target while allowing the common activity record. “Change only this task file” limits written files and suppresses activity writes. Resume at the end of the specified restriction or when the user authorizes recording again. Leave the excluded interval out of later saves unless the user explicitly requests its material. Do not ask permission for ordinary capture.
 
+## Daybook settings
+
+The project root README may include a `## Daybook settings` section with these Markdown list items, using lowercase `true` or `false`:
+
+```markdown
+## Daybook settings
+
+- `activity_record_clock_times`: false
+- `detailed_activity_mode`: false
+```
+
+`activity_record_clock_times: true` enables recording supported clock times in activities. `detailed_activity_mode: true` selects Detailed Activity Mode as the default for that project. When the project root is first resolved or changes, start both settings at `false` and apply the values from that project root README before recording for the project. If the README, section, or a setting is absent, keep the corresponding default. Store activity records at the daybook root. If a setting is malformed or ambiguous, do not guess: use the default and explain the uncertainty when relevant. Current explicit user instructions override README settings for their stated scope. Do not treat example settings outside this section as active settings. A README read alone does not activate activity recording.
+
+## Activity clock times
+
+By default, omit clock times from activity front matter and prose, including start, end, and occurrence times. Record them only when enabled by the project root README settings or explicitly requested by the user for the relevant activity or scope, and use only supported times; do not infer or invent them. Preserve existing recorded times unless the user asks to remove them. This policy does not suppress activity dates or change schedule records.
+
 ## Choose the recording mode
 
-Start active daybook use in **Checkpoint Mode**. Carry the current mode across responses and topic changes using the conversation. Apply a scoped frequency instruction, such as “only during this investigation,” for the stated scope and then return to the previous mode. A new activation starts from the default unless the current request specifies a mode.
+Start active daybook use in **Checkpoint Mode**, unless the project root README enables Detailed Activity Mode or the user specifies a mode. Carry the current mode across responses and topic changes within the same project. When the project root changes, use the new project settings and any explicit user instructions that still apply to that scope. Apply a scoped frequency instruction, such as “only during this investigation,” for the stated scope, then resume the mode that applies to the current project.
 
 | User intent | Immediate action | Subsequent frequency |
 | --- | --- | --- |
