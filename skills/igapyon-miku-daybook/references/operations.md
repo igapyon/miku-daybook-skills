@@ -62,7 +62,7 @@ When both activity and task are in scope, save the activity first and then conso
 
 ## Resolve the project root and daybook root
 
-Resolve the roots when the first concrete operation needs them. The launch root is the Git top level that contains the launch directory. Outside Git, use the workspace root provided by the environment, or the launch directory if no workspace root is given. Use the launch root's local directory name for the rules below.
+Resolve the roots at startup where possible. Resolve any remaining root when a concrete operation needs it, and apply the [activity settings](activity-capture.md#daybook-settings) before recording for a project root that is resolved later or changes. The launch root is the Git top level that contains the launch directory. Outside Git, use the workspace root provided by the environment, or the launch directory if no workspace root is given. Use the launch root's local directory name for the rules below.
 
 An explicit user choice takes precedence for each root. Reuse a daybook root confirmed for the current scope. When continuing work, use its established project root from the conversation or relevant records. Fill any remaining defaults from the launch root and its siblings under the same parent directory.
 
@@ -92,7 +92,7 @@ Reuse a completed setup check only when its result is known, still applies to th
 
 | Check | Reuse within the current conversation | Repeat when |
 | --- | --- | --- |
-| Target README and operation references | The read content and its applicability to the same root and operation are clear | The daybook root changes, rules may have changed, context is unclear, or a new operation needs an unread reference |
+| Project and daybook READMEs and operation references | The read content and its applicability to the same roots and operation are clear | The relevant root changes, rules may have changed, context is unclear, or a new operation needs an unread reference |
 | CLI and bundled-module match | The loaded skill location, executable CLI path, and companion modules are known to match | The CLI or skill version/path changes, a relevant file changed, loading failed, or the evidence is no longer available |
 | Git status for a Git-managed daybook | In the same response, for a continuous group of edits after a known status check | Before editing in a later response, after changing roots, or when the worktree state becomes uncertain |
 | Existing record content and update hash | Never reuse as the basis for another activity update | Read the current activity and SHA-256 through the update CLI for each update; reread task, topic, or schedule content before editing it |
