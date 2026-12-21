@@ -362,20 +362,20 @@ export function buildDayPlan({ repoRoot, targetDate, generatedDate = todayInToky
     "",
     `# ${Number(targetDate.slice(5, 7))}月${Number(targetDate.slice(8, 10))}日 デイリーブリーフ`,
     "",
-    section("今日の作業予定", todayTasks.map((task) =>
+    section("今日の task", todayTasks.map((task) =>
       taskLine(targetDate, task, `${taskPeriod(task)}：${task.frontMatter.planned_action || "作業予定"}`))),
     "",
-    section("今日の候補（予定は暫定）", provisionalTodayTasks
+    section("今日の task 候補（予定は暫定）", provisionalTodayTasks
       .map((task) => provisionalTodayLine(targetDate, task))),
     "",
-    section("予定期間超過", overdueTasks
+    section("予定期間超過の task", overdueTasks
       .map((task) => `- ${taskPeriod(task)}：${taskLink(targetDate, task)}（優先度 ${taskPriority(task)}）`)),
     "",
-    section("近い予定終了日", nearEndTasks
+    section("終了日が近い task", nearEndTasks
       .sort(compareDateThenPriority("planned_end_date"))
       .map((task) => `- ${taskPeriod(task)}：${taskLink(targetDate, task)}（優先度 ${taskPriority(task)}）`)),
     "",
-    section("近々始まる作業予定", upcomingStartTasks
+    section("近々始まる task", upcomingStartTasks
       .sort(compareDateThenPriority("planned_start_date"))
       .map((task) => taskLine(targetDate, task, `${taskPeriod(task)}：${task.frontMatter.planned_action || "作業予定"}`))),
     "",
@@ -383,15 +383,15 @@ export function buildDayPlan({ repoRoot, targetDate, generatedDate = todayInToky
       .sort(comparePriorityThenId)
       .map((task) => dateReviewLine(targetDate, task))),
     "",
-    section("近々の予定", nearSchedules
+    section("近々の schedule", nearSchedules
       .sort((left, right) => `${left.frontMatter.date} ${left.frontMatter.start || ""}`.localeCompare(`${right.frontMatter.date} ${right.frontMatter.start || ""}`))
       .map((schedule) => scheduleLine(targetDate, schedule))),
     "",
-    section("実施予定週", plannedWeekTasks
+    section("実施予定週の task", plannedWeekTasks
       .sort(compareDateThenPriority("planned_week"))
       .map((task) => `- ${task.frontMatter.planned_week}週：${taskLink(targetDate, task)}（優先度 ${taskPriority(task)}）`)),
     "",
-    section("Backlog", backlogTasks.map((task) => backlogLine(targetDate, task))),
+    section("backlog", backlogTasks.map((task) => backlogLine(targetDate, task))),
     "",
     "## 参照方針",
     "",

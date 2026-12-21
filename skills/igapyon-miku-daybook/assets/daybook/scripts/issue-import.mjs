@@ -674,7 +674,7 @@ function renderTask(record, context, id, targetPath) {
     ? period.reasons.map((reason) => dateHistory(context.importDate,
       `${reason}。${record.planning_state === "backlog" ? "参考期間は暫定。" : "日程要確認。"}`, context.issue.number))
     : [dateHistory(context.importDate, record.planning_state === "backlog"
-      ? `Backlogとして登録した。${backlogDateMeaning}`
+      ? `backlogとして登録した。${backlogDateMeaning}`
       : "作業予定期間をIssue本文・コメントに基づき登録した。", context.issue.number)];
   const body = [
     "",
@@ -749,7 +749,7 @@ function issueReceiptBody(issue, records, importId, repo, importDate) {
   const recordLines = records.map((record) => {
     const period = record.period;
     const planningState = record.planning_state ?? (period ? "planned" : null);
-    const stateInfo = planningState ? `\n  - 計画区分：${planningState === "backlog" ? "Backlog" : "planned"}` : "";
+    const stateInfo = planningState ? `\n  - 計画区分：${planningState === "backlog" ? "backlog" : "planned"}` : "";
     const dateInfo = period
       ? period.start && period.end
         ? `\n  - ${planningState === "backlog" ? "参考予定期間" : "作業予定"}：${period.start}〜${period.end}${period.status === "provisional" ? "（暫定）" : ""}`
@@ -779,8 +779,8 @@ function issueReceiptBody(issue, records, importId, repo, importDate) {
   ];
   if (provisionalPlanned || provisionalBacklog) {
     const notes = [];
-    if (provisionalPlanned) notes.push("作業予定期間は暫定値です。日程表では対象日により「今日の候補（予定は暫定）」または「日程要確認」に表示されます。");
-    if (provisionalBacklog) notes.push("Backlogの参考予定期間は暫定値です。");
+    if (provisionalPlanned) notes.push("作業予定期間は暫定値です。日程表では対象日により「今日の task 候補（予定は暫定）」または「日程要確認」に表示されます。");
+    if (provisionalBacklog) notes.push("backlogの参考予定期間は暫定値です。");
     lines.push("", notes.join(" "));
   }
   lines.push(
@@ -1093,7 +1093,7 @@ function renderPreview(plan) {
           : period.start ? `${planningState === "backlog" ? "参考開始 " : "作業予定開始 "}${period.start}`
             : period.end ? `${planningState === "backlog" ? "参考終了 " : "作業予定終了 "}${period.end}` : "予定期間未設定"
         : record.date ?? "";
-      const state = planningState ? ` / ${planningState === "backlog" ? "Backlog" : "planned"}` : "";
+      const state = planningState ? ` / ${planningState === "backlog" ? "backlog" : "planned"}` : "";
       lines.push(`- ${record.action} ${record.type} ${record.id}：${record.title}${state}${date ? `（${date}）` : ""}`);
       if (record.period?.reasons?.length) lines.push(...record.period.reasons.map((reason) => `  - ${reason}`));
       lines.push(`  - パス：${record.path}`);

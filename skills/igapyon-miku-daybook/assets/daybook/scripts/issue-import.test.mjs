@@ -280,13 +280,13 @@ test("prepare and apply keep Backlog apart from planned work in the generated da
   assert.deepEqual(backlogEnd.period, { start: null, end: "2026-10-31", status: null, reasons: [] });
   assert.equal(planned.planning_state, "planned");
   assert.equal(planned.period.status, "confirmed");
-  assert.match(issuePlan.comment_body, /計画区分：Backlog/);
+  assert.match(issuePlan.comment_body, /計画区分：backlog/);
   assert.match(issuePlan.comment_body, /予定期間未設定/);
   assert.match(issuePlan.comment_body, /参考予定期間：/);
   assert.match(issuePlan.comment_body, /参考開始：2026-10-20/);
   assert.match(issuePlan.comment_body, /参考終了：2026-10-31/);
   assert.doesNotMatch(issuePlan.comment_body, /作業予定日が未確定のため/);
-  assert.match(preview, /Backlog/);
+  assert.match(preview, /backlog/);
   assert.match(preview, /予定期間未設定/);
   assert.doesNotMatch(preview, /undefined|null/);
   assert.equal(plan.writes.every((write) => !fs.existsSync(path.join(root, ...write.path.split("/")))), true);
@@ -425,7 +425,7 @@ test("prepare generates all three canonical record types and a stable preview wi
   assert.deepEqual(activity.issue_numbers, [42]);
   assert.match(plan.issues[0].comment_body, /ローカル反映です/);
   assert.match(plan.issues[0].comment_body, /取り込み受付完了としてclose/);
-  assert.match(plan.issues[0].comment_body, /対象日により「今日の候補（予定は暫定）」または「日程要確認」/);
+  assert.match(plan.issues[0].comment_body, /対象日により「今日の task 候補（予定は暫定）」または「日程要確認」/);
   assert.match(preview, /投稿予定コメント/);
   assert.match(preview, /helper-returned/);
   assert.equal(fs.existsSync(path.join(root, task.path)), false);

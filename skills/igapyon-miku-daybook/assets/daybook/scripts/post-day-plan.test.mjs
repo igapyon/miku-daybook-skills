@@ -141,10 +141,10 @@ test("renderComment preserves planned, provisional, and Backlog sections and con
     mention: "",
   });
 
-  assert.match(comment, /## 今日の作業予定/);
-  assert.match(comment, /## 今日の候補（予定は暫定）/);
+  assert.match(comment, /## 今日の task/);
+  assert.match(comment, /## 今日の task 候補（予定は暫定）/);
   assert.match(comment, /暫定期間 2026-10-19〜2026-10-20 \/ 作業 領収書を集める \/ 期限月 2026-11 \/ 予定週 2026-10-19/);
-  assert.match(comment, /## Backlog/);
+  assert.match(comment, /## backlog/);
   assert.match(comment, /task-202610-00002/);
   assert.match(comment, /優先度 4 \/ 状態 in_progress/);
   assert.match(comment, /参考予定期間 2026-10-01〜2026-12-31/);
