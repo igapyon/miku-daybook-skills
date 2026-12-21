@@ -6,7 +6,7 @@ Read this reference only for GitHub Actions workflow generation or update, Daily
 
 The daybook workflow generates a day-plan mechanically and posts it to a configured GitHub Issue once per Asia/Tokyo target date. It includes a mention only when `DAYBOOK_MENTION` is configured with a non-empty value; an unset or empty value adds no mention. It uses `GITHUB_TOKEN`, `contents: read`, and `issues: write`. It does not call a generative AI API. The generated Markdown is an artifact; task and schedule files remain the source of truth.
 
-The current generator includes a separate `今日の候補（予定は暫定）` section after today's planned work and a `Backlog` section after the date-based task sections. A planned provisional period containing the target date appears as a candidate; the candidate retains its saved work action, month-only deadline, and planned week. The notification renderer converts relative record links throughout the generated Markdown, so candidate, planned-task, and Backlog links are commit-pinned in the comment. To enable this in a target repository, install the matching updated generator bundle before relying on the notification; an older `day-plan.mjs` will omit the provisional-candidate section.
+The current generator includes a separate `今日の task 候補（予定は暫定）` section after today's planned work and a `backlog` section after the date-based task sections. A planned provisional period containing the target date appears as a candidate; the candidate retains its saved work action, month-only deadline, and planned week. The notification renderer converts relative record links throughout the generated Markdown, so candidate, planned-task, and backlog links are commit-pinned in the comment. To enable this in a target repository, install the matching updated generator bundle before relying on the notification; an older `day-plan.mjs` will omit the provisional-candidate section.
 
 The bundled default schedule is once per day at approximately 06:00 Asia/Tokyo, using the UTC cron `0 21 * * *`. GitHub schedule events are best effort and can be delayed or dropped. Before changing or reporting the target time, read the target repository's `.github/workflows/day-plan-notify.yml` because this value is operational configuration.
 
@@ -34,7 +34,7 @@ The bundle is self-contained and its `.mjs` tools run with Node.js and included 
 
 This list is the notification workflow bundle only. Do not copy Issue-intake helpers as part of notification setup. If Issue intake is separately requested, follow the local file-copy and integration steps in [issue-import.md](issue-import.md#1-check-the-local-cli-and-prepare-the-intake-files).
 
-After copying the bundle, run its day-plan tests and generate a representative plan into a staging output root. Confirm that the `Backlog` heading and its relative links are present before updating the target workflow. The posting script's deduplication, marker, permissions, and posting behavior do not change for this section.
+After copying the bundle, run its day-plan tests and generate a representative plan into a staging output root. Confirm that the `backlog` heading and its relative links are present before updating the target workflow. The posting script's deduplication, marker, permissions, and posting behavior do not change for this section.
 
 ## Configuration
 

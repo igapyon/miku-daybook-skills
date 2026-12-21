@@ -183,7 +183,7 @@ test("backlog stays out of date-based sections and is listed once in priority an
   }
   assert.equal(plan.records.nearSchedules.some((schedule) => schedule.title === "Backlog週次taskのschedule"), true);
   assert.equal(plan.records.todayTasks.some((task) => task.frontMatter.id === "task-202609-00031"), true);
-  assert.match(plan.markdown, /## Backlog/);
+  assert.match(plan.markdown, /## backlog/);
   assert.match(plan.markdown, /参考予定期間 2026-09-01〜2026-12-31 \/ 期限月 2026-12 \/ 参考予定週 2026-09-14/);
   assert.match(plan.markdown, /参考開始 2026-09-14/);
   assert.match(plan.markdown, /参考終了 2026-09-18/);
@@ -203,7 +203,7 @@ test("planning_state defaults to planned and rejects unsupported YAML values", (
   const plan = buildDayPlan({ repoRoot: root, targetDate: "2026-09-14", generatedDate: "2026-09-14" });
   assert.equal(plan.records.todayTasks.some((task) => task.frontMatter.id === "task-202609-00001"), true);
   assert.equal(plan.records.backlogTasks.length, 0);
-  assert.match(plan.markdown, /## Backlog\n\n- なし/);
+  assert.match(plan.markdown, /## backlog\n\n- なし/);
 
   for (const [index, yamlValue] of ["[]", "{}", "null", "10", "true", '""', '"Backlog"', '"pending"'].entries()) {
     const sequence = String(60 + index).padStart(5, "0");
@@ -461,7 +461,7 @@ test("provisional periods containing the target date appear as candidates and ot
   for (const section of [plan.records.todayTasks, plan.records.overdueTasks, plan.records.nearEndTasks, plan.records.upcomingStartTasks, plan.records.plannedWeekTasks]) {
     assert.equal(section.some((task) => [20, 21, 22].includes(Number(task.frontMatter.id.slice(-5)))), false);
   }
-  assert.match(plan.markdown, /## 今日の候補（予定は暫定）/);
+  assert.match(plan.markdown, /## 今日の task 候補（予定は暫定）/);
   assert.match(plan.markdown, /task-202609-00020：\[provisional-today\]\(\.\.\/\.\.\/\.\.\/2026\/202609\/tasks\/task-202609-00020-provisional-today\.md\)（優先度 7）\n  - 暫定期間 2026-09-14〜2026-09-14 \/ 作業 作業する \/ 期限月 2026-10 \/ 予定週 2026-09-14/);
   assert.match(plan.markdown, /日程要確認：暫定期間 2026-09-15〜2026-09-15/);
   assert.doesNotMatch(plan.markdown, /provisional-done|provisional-cancelled/);
@@ -534,7 +534,7 @@ test("empty provisional candidate collection has a stable section and return pro
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const plan = buildDayPlan({ repoRoot: root, targetDate: "2026-09-14", generatedDate: "2026-11-13" });
   assert.deepEqual(plan.records.provisionalTodayTasks, []);
-  assert.match(plan.markdown, /## 今日の作業予定\n[\s\S]*?## 今日の候補（予定は暫定）\n\n- なし\n\n## 予定期間超過/);
+  assert.match(plan.markdown, /## 今日の task\n[\s\S]*?## 今日の task 候補（予定は暫定）\n\n- なし\n\n## 予定期間超過の task/);
 });
 
 test("planned_dates_status must be a supported scalar with a complete period", () => {
@@ -658,9 +658,9 @@ test("CLI uses the canonical default output and honors an output-root override w
   const canonicalPlan = path.join(fs.realpathSync(root), "day-plans/2026/202609/day-plan-20260914.md");
   assert.equal(defaultRun.stdout.trim(), `Generated ${canonicalPlan}`);
   assert.match(fs.readFileSync(canonicalPlan, "utf8"), /期限超過/);
-  assert.match(fs.readFileSync(canonicalPlan, "utf8"), /## 今日の候補（予定は暫定）/);
+  assert.match(fs.readFileSync(canonicalPlan, "utf8"), /## 今日の task 候補（予定は暫定）/);
   assert.match(fs.readFileSync(canonicalPlan, "utf8"), /\[CLI provisional candidate\]\(\.\.\/\.\.\/\.\.\/2026\/202609\/tasks\/task-202609-00079-cli-provisional\.md\)/);
-  assert.match(fs.readFileSync(canonicalPlan, "utf8"), /## Backlog/);
+  assert.match(fs.readFileSync(canonicalPlan, "utf8"), /## backlog/);
   assert.match(fs.readFileSync(canonicalPlan, "utf8"), /CLI Backlog/);
 
   const stagedRoot = path.join(root, "workplace/generated");
@@ -671,7 +671,7 @@ test("CLI uses the canonical default output and honors an output-root override w
   assert.equal(stagedRun.stdout.trim(), `Generated ${stagedPlan}`);
   const stagedMarkdown = fs.readFileSync(stagedPlan, "utf8");
   assert.match(stagedMarkdown, /期限超過/);
-  assert.match(stagedMarkdown, /## 今日の候補（予定は暫定）/);
+  assert.match(stagedMarkdown, /## 今日の task 候補（予定は暫定）/);
   assert.match(stagedMarkdown, /\[CLI provisional candidate\]\(\.\.\/\.\.\/\.\.\/2026\/202609\/tasks\/task-202609-00079-cli-provisional\.md\)/);
   assert.match(stagedMarkdown, /\]\(\.\.\/\.\.\/\.\.\/2026\/202609\/tasks\/task-202609-00006/);
   assert.equal(fs.readFileSync(canonicalPlan, "utf8"), canonicalBeforeStaging);

@@ -15,8 +15,12 @@ daybook は、**人とAIが、日をまたぎ、作業場所をまたいで使�
 調査をもとに一覧の並び順を仕様として決めたら、その仕様は `topic` にまとめます。
 現在の仕様は `topic` で確認できます。どの案を試し、なぜその順番を選んだかは、元の `activity` に残ります。
 
-「今日は何から始めよう」とAIに相談することもできます。`task` と日付のある予定（`schedule`）から作る `day-plan` には、今日の作業や予定、日程が仮の作業候補、Backlog が表示されます。
+「今日は何から始めよう」とAIに相談することもできます。`task` と日付のある予定（`schedule`）から作る `day-plan` には、今日の作業や予定、日程が仮の作業候補、backlog が表示されます。
 AIはそれらと未完了の `todo` を見て、最初の一歩を提案します。
+
+## 専門用語
+
+daybook 固有の用語は利用者向けの表示でも英語の小文字で統一します。`daybook`、`task`、`schedule`、`activity`、`todo`、`topic`、`day-plan`、`attachment`、`backlog`、`task-id`、`todo-id`、`daybook root`、`project root`、`launch root` を使います。
 
 ## project root と daybook root
 
