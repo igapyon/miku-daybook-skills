@@ -224,15 +224,24 @@ function addPreviousActivity({ repoRoot, relativePath, previous, content }) {
   return updated;
 }
 
-export function updateActivity({ repoRoot, path: relativePath, expectedSha256, content }) {
+export function updateActivity({ repoRoot, path: relativePath, expectedSha256, content, append = false }) {
   parseActivityPath(relativePath);
   if (typeof expectedSha256 !== "string" || !/^[a-f0-9]{64}$/.test(expectedSha256)) {
     throw new Error("--expected-sha256 must be the SHA-256 returned with the original activity snapshot");
   }
-  validateActivityRecord(relativePath, content);
+  if (!append) validateActivityRecord(relativePath, content);
   const original = readCurrentActivity(repoRoot, relativePath);
   if (original.sha256 !== expectedSha256) {
     throw activityError("ACTIVITY_UPDATE_CONFLICT", "Activity changed; reread and reconsider the update", { path: relativePath });
+  }
+  if (append) {
+    if (!content.trim()) throw new Error("Append input must contain Markdown text");
+    const originalText = original.content.toString("utf8");
+    const newline = originalText.includes("\r\n") ? "\r\n" : "\n";
+    const separator = originalText.endsWith(newline + newline) ? ""
+      : originalText.endsWith(newline) ? newline : newline + newline;
+    content = originalText + separator + content;
+    validateActivityRecord(relativePath, content);
   }
   const temporary = path.join(path.dirname(original.destination), `.activity-${randomUUID()}.tmp`);
   let fd = fs.openSync(temporary, "wx", 0o600);
