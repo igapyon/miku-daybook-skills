@@ -164,3 +164,24 @@ test("parallel stdin creation keeps each process's own content without shared dr
     assert.equal(cli(f.repoRoot, args, content("Rejected"), createCli).status, 1);
   }
 });
+
+test("append preserves existing text and allows recovery after a stale write", (t) => {
+  const { repoRoot, target, relative } = fixture(t);
+  const original = content("Original").replaceAll("\n", "\r\n");
+  fs.writeFileSync(target, original);
+  const snapshot = readActivity({ repoRoot, path: relative });
+  const append = (hash, text) => cli(repoRoot, [...writeArgs(relative, hash), "--append"], text);
+  const first = "先に保存した追記です。\r\n";
+  assert.equal(append(snapshot.sha256, first).status, 0);
+  const expected = original + "\r\n" + first;
+  const stale = append(snapshot.sha256, "競合した追記です。\r\n");
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /ACTIVITY_UPDATE_CONFLICT/);
+  assert.equal(fs.readFileSync(target, "utf8"), expected);
+  const latest = readActivity({ repoRoot, path: relative });
+  assert.equal(append(latest.sha256, " \n").status, 1);
+  assert.equal(fs.readFileSync(target, "utf8"), expected);
+  const addition = "最新版に必要な追記です。\r\n";
+  assert.equal(append(latest.sha256, addition).status, 0);
+  assert.equal(fs.readFileSync(target, "utf8"), expected + "\r\n" + addition);
+});

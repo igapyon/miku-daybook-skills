@@ -1,0 +1,3 @@
+# Todo workflow
+
+For a todo operation, follow [todos.md](todos.md). Keep one deferred action per creation-date `todos/YYYY/YYYYMM/YYYYMMDD/` file, without requiring priority or planned dates. Read legacy `YYYY/YYYYMM/todos/` records and keep their saved paths on ordinary updates. Show open items across all dates by default; work can proceed through activities without a task. Keep completion, cancellation, and transfer to a saved task distinct, and preserve the origin links. A request to work on a specific todo includes maintaining that todo's supported remaining action and outcome; activity-only and file restrictions still take precedence.

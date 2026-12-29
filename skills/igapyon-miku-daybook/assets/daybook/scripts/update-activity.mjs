@@ -11,12 +11,12 @@ export function main(args = process.argv.slice(2)) {
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
     if (arg === "--help") {
-      console.log("Usage: node scripts/update-activity.mjs --path ACTIVITY.md [--repo-root DIRECTORY] (--read | --expected-sha256 HASH (--stdin | --file DRAFT.md))");
+      console.log("Usage: node scripts/update-activity.mjs --path ACTIVITY.md [--repo-root DIRECTORY] (--read | --expected-sha256 HASH [--append] (--stdin | --file DRAFT.md))");
       return;
     }
     if (seen.has(arg)) throw new Error(`Duplicate option: ${arg}`);
     seen.add(arg);
-    if (arg === "--read" || arg === "--stdin") { options[arg.slice(2)] = true; continue; }
+    if (arg === "--read" || arg === "--stdin" || arg === "--append") { options[arg.slice(2)] = true; continue; }
     if (!Object.hasOwn(keys, arg) || !args[index + 1] || args[index + 1].startsWith("--")) {
       throw new Error(`Unknown option or missing value: ${arg}`);
     }
@@ -25,7 +25,7 @@ export function main(args = process.argv.slice(2)) {
   if (!options.path) throw new Error("--path is required (repository-relative activity path)");
   options.repoRoot = path.resolve(options.repoRoot);
   if (options.read) {
-    if (options.expectedSha256 || options.file || options.stdin) throw new Error("--read cannot be combined with update options");
+    if (options.expectedSha256 || options.file || options.stdin || options.append) throw new Error("--read cannot be combined with update options");
     console.log(JSON.stringify(readActivity(options)));
   } else {
     if (!options.expectedSha256) throw new Error("--expected-sha256 is required; use --read before editing");
