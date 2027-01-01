@@ -10,7 +10,7 @@ activity の記録から到達点を確認し、依頼に応じて結果の提�
 
 ## 関連する記録を絞る [miku:bpmn:task:Search]
 
-既存の activity-capture.md の Find and resume earlier work に従います。必要な事前確認を行い、activity-history.mjs で候補を調べます。対象が指定されていればその範囲で検索し、日付も対象もなければ最新の記録日から始めます。project が指定された場合の再検索と、旧 waypoint の扱いも既存手順に従います。
+既存の activity-capture.md の Find and resume earlier work に従います。必要な事前確認を行い、activity-history.mjs で候補を調べます。日付・期間・対象の指定を優先します。指定のない再開や最近の作業の確認では、直近48時間から検索し、候補がなければ96時間へ広げます。それでも候補がなければ検索範囲を報告します。project が指定された場合の再検索と、旧 waypoint の扱いも既存手順に従います。
 
 ## 到達点と次の操作を判断する [miku:bpmn:task:Decide]
 
