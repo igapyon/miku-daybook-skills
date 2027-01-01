@@ -2,13 +2,13 @@
 
 This reference defines the file and data rules for daybook records. Read it before creating or changing a record.
 
-For when to capture conversations, URLs, and operation outcomes during active use, follow [activity-capture.md](activity-capture.md). The schemas and paths below also apply to these ordinary activity records.
+For when to capture conversations, URLs, and operation outcomes during active use, follow [ActivityCapture.md](bpmn/activity-bpmn/ActivityCapture.md). The schemas and paths below also apply to these ordinary activity records.
 
-Activities can stand alone for starting, continuing, and resuming work. Create todos, tasks, and topics as needed. See [todos.md](todos.md), [record responsibilities](operations.md#task-and-activity-responsibilities), and [topics.md](topics.md).
+Activities can stand alone for starting, continuing, and resuming work. Create todos, tasks, and topics as needed. See [TodoDisposition.md](bpmn/todo-bpmn/TodoDisposition.md), [record responsibilities](bpmn/startup-bpmn/DaybookRequest.md#task-and-activity-responsibilities), and [TopicMaintenance.md](bpmn/operation-bpmn/TopicMaintenance.md).
 
-## Directory and filename rules
+### Directory and filename rules
 
-Dated records use type-first roots, then calendar folders. This example shows the layout when both `attachments/` and `topics/` use the daybook root. Use [Choose the attachments and topics directories](operations.md#choose-the-attachments-and-topics-directories) to resolve them for the current work.
+Dated records use type-first roots, then calendar folders. This example shows the layout when both `attachments/` and `topics/` use the daybook root. Use [Choose the attachments and topics directories](bpmn/startup-bpmn/DaybookRequest.md#choose-the-attachments-and-topics-directories) to resolve them for the current work.
 
 ```text
 daybook/
@@ -30,24 +30,24 @@ daybook/
 Read and update existing records at their saved paths. During transition, the former `YYYY/YYYYMM/{activities,tasks,todos,schedules,day-plan,attachments}/` layout remains valid; do not rename a record or attachment as a side effect of ordinary work. The bundled record helpers read both record layouts. New records use the type-first paths above.
 
 - An activity belongs to the date on which it happened. New files go in `activities/YYYY/YYYYMM/YYYYMMDD/`. Create a separate file for each coherent event or work episode, with a lowercase letter suffix immediately after the date: `activity-YYYYMMDDaaa.md`, then `aab`, through `aaz`, then `aba`, and onward through `zzz`. The three-letter range covers 17,576 activities per date. On overflow, continue automatically with `aaaa`; likewise `zzzz` advances to `aaaaa`. There is no specification limit on suffix length. Restart at `aaa` for each activity date. Continue the same file for updates to that episode. Multiple episodes combined during concurrent work are acceptable; preserve all contributions.
-- Compare suffixes by length then alphabetically, rather than ordinary filename sorting. Allocate after the largest suffix found in current files, available local Git history and pending writes, with a minimum new suffix of `aaa`; existing one- or two-letter suffixes do not continue the shorter sequence. Do not reuse gaps or known deleted names. Use the bundled creation CLI and update CLI described in [operations.md](operations.md#add-an-activity). The suffix is an allocation sequence, not an event time. Keep front matter `type: activity` and `date`; the activity date must agree with the filename and month.
+- Compare suffixes by length then alphabetically, rather than ordinary filename sorting. Allocate after the largest suffix found in current files, available local Git history and pending writes, with a minimum new suffix of `aaa`; existing one- or two-letter suffixes do not continue the shorter sequence. Do not reuse gaps or known deleted names. Use the bundled creation CLI and update CLI described in [DaybookRequest.md](bpmn/activity-bpmn/ActivityCapture.md#record-only-unsaved-material). The suffix is an allocation sequence, not an event time. Keep front matter `type: activity` and `date`; the activity date must agree with the filename and month.
 - Existing unsuffixed `activity-YYYYMMDD.md` files and files with one- or two-letter suffixes remain valid and may be updated for their existing episodes. Keep their names, links and attachment paths. New episodes use the sequence starting at `aaa`; an existing unsuffixed file does not consume a suffix. Do not bulk-split or rename old records.
-- Updating an activity follows [Edit activities over time](activity-capture.md#edit-activities-over-time), including same-day refinement, dated supplements/corrections to older accounts, and the overnight finishing exception. Keep its actual date and saved path.
+- Updating an activity follows [Edit activities over time](bpmn/activity-bpmn/ActivityCapture.md#edit-activities-over-time), including same-day refinement, dated supplements/corrections to older accounts, and the overnight finishing exception. Keep its actual date and saved path.
 - A schedule belongs to the month in which the event occurs: `schedules/YYYY/YYYYMM/`. Keep one file per independent event and separate unrelated events on the same day.
-- A todo belongs permanently to its creation date's `todos/YYYY/YYYYMM/YYYYMMDD/` directory, including after completion, cancellation, or transfer. Its `todo-YYYYMM-NNNNN` ID uses a separate monthly sequence; follow [todos.md](todos.md) for allocation, metadata, and states.
+- A todo belongs permanently to its creation date's `todos/YYYY/YYYYMM/YYYYMMDD/` directory, including after completion, cancellation, or transfer. Its `todo-YYYYMM-NNNNN` ID uses a separate monthly sequence; follow [TodoDisposition.md](bpmn/todo-bpmn/TodoDisposition.md) for allocation, metadata, and states.
 - A new task belongs permanently to its creation date's `tasks/YYYY/YYYYMM/YYYYMMDD/` directory. The five-digit ID sequence remains monthly and its `YYYYMM` comes from `created`. A September-created task for an October event stays under `tasks/YYYY/202609/YYYYMMDD/` using its September creation day.
 - For an existing task with no known `created` date, an explicitly requested layout migration may use its valid start date (`planned_start_date`, or legacy `planned_date`) as the placement date. Keep its existing task ID and leave `created` absent. The placement day and task ID month may differ. Record the choice in the migration mapping and task history. Once placed, keep the task path stable when planned dates or state change.
 - Keep a task at its saved path when it becomes `done` or `cancelled`; update its status in place and do not move it to an archive or closed folder.
 - A day-plan belongs to the target date's month at `day-plans/YYYY/YYYYMM/` and is a generated snapshot.
-- Topics live under the selected topics directory, usually `topics/` outside the year and month hierarchy. Use a short descriptive lowercase English filename with hyphens and `.md`, directly in that directory or a useful subdirectory. Their creation and update dates do not determine their location. Keep saved paths stable and represent other relationships with links. See [topics.md](topics.md) for scope, content, metadata, and optional organization.
-- Choose record text, an external reference, or an in-repository attachment using [attachments.md](attachments.md). Reuse an existing attachment's saved path first. New attachments use `YYYY/YYYYMM/<record-id>/` under the selected attachments directory, using the month when the material arose. Prefer an existing task's ID only when its purpose or work products clearly relate to it. Otherwise use the activity's actual filename stem. Do not create a task merely to store an attachment. An attachment's parent month may differ from the month in its task-id; task creation-date checks below apply to task records, not attachment folders. Keep existing attachment paths when updating or referencing them, including when a task is later created or linked. Follow [attachments.md](attachments.md) for task-only and schedule-only placement, content selection, temporary files, and binary exceptions. Create directories only when needed.
+- Topics live under the selected topics directory, usually `topics/` outside the year and month hierarchy. Use a short descriptive lowercase English filename with hyphens and `.md`, directly in that directory or a useful subdirectory. Their creation and update dates do not determine their location. Keep saved paths stable and represent other relationships with links. See [TopicMaintenance.md](bpmn/operation-bpmn/TopicMaintenance.md) for scope, content, metadata, and optional organization.
+- Choose record text, an external reference, or an in-repository attachment using [RetainMaterial.md](bpmn/operation-bpmn/RetainMaterial.md). Reuse an existing attachment's saved path first. New attachments use `YYYY/YYYYMM/<record-id>/` under the selected attachments directory, using the month when the material arose. Prefer an existing task's ID only when its purpose or work products clearly relate to it. Otherwise use the activity's actual filename stem. Do not create a task merely to store an attachment. An attachment's parent month may differ from the month in its task-id; task creation-date checks below apply to task records, not attachment folders. Keep existing attachment paths when updating or referencing them, including when a task is later created or linked. Follow [RetainMaterial.md](bpmn/operation-bpmn/RetainMaterial.md) for task-only and schedule-only placement, content selection, temporary files, and binary exceptions. Create directories only when needed.
 - Use lowercase English prefixes. Todos, tasks, and schedules use a short English name suffix; activities use the letter sequence above. Preserve an existing filename and ID when updating its title or deadline.
 
-## Task IDs and status
+### Task IDs and status
 
 `task-id` (task ID) is the task's persistent identifier, stored in front matter as `id`, in `task-YYYYMM-NNNNN` format. For example, `task-202610-00014` is the task-id of `task-202610-00014-prepare-materials.md`; the corresponding attachment folder is `attachments/YYYY/YYYYMM/task-202610-00014/`. Keep the YAML field name as `id`.
 
-`NNNNN` is a five-digit sequence within the creation month. Allocate IDs under [Add a task](operations.md#add-a-task). Count tasks by ID month even when a migrated task is stored under another month. Keep any `task-ids/task-YYYYMM-NNNNN` reservations with the daybook after deleting task files. A filename's ID, front matter `id`, and displayed ID must agree. For new tasks, the directory date, ID month, and `created` must agree. Existing legacy tasks remain readable; for an existing task in the new layout, a supplied `created` must match its day directory and ID month. A migrated task with no `created` keeps its saved placement date even if its ID month differs from the placement month; do not infer a created date from its start date.
+`NNNNN` is a five-digit sequence within the creation month. Allocate IDs under [Add a task](bpmn/task-bpmn/TaskRegistration.md#add-a-task). Count tasks by ID month even when a migrated task is stored under another month. Keep any `task-ids/task-YYYYMM-NNNNN` reservations with the daybook after deleting task files. A filename's ID, front matter `id`, and displayed ID must agree. For new tasks, the directory date, ID month, and `created` must agree. Existing legacy tasks remain readable; for an existing task in the new layout, a supplied `created` must match its day directory and ID month. A migrated task with no `created` keeps its saved placement date even if its ID month differs from the placement month; do not infer a created date from its start date.
 
 Use these statuses:
 
@@ -62,9 +62,9 @@ Keep the single checked state in the body aligned with front matter. A partially
 
 Use `planning_state: planned` or `planning_state: backlog` to control whether an active task belongs in date-based work planning or the separate backlog group. This is independent of `status`: a backlog task can be `todo` or `in_progress`. New tasks write `planned` unless the user explicitly asks for backlog. Existing tasks with no `planning_state` are read as `planned`; do not bulk-add the field. Missing dates, low priority, a long period, and `todo` status do not imply backlog.
 
-Apply the request-scope and completion-evidence rules in [Task completion and scope](operations.md#task-completion-and-scope) before changing a task to `done`. The checklist and `completed` date must remain consistent with that rule; do not infer completion from an activity report alone.
+Apply the request-scope and completion-evidence rules in [Task completion and scope](bpmn/operation-bpmn/TaskUpdate.md#task-completion-and-scope) before changing a task to `done`. The checklist and `completed` date must remain consistent with that rule; do not infer completion from an activity report alone.
 
-## Front matter
+### Front matter
 
 All dates use `YYYY-MM-DD`. Use quoted strings for times such as `start: "19:00"`.
 
@@ -100,9 +100,9 @@ For a new planned task, write both planned endpoints and `planned_dates_status`.
 
 An ongoing weekly recurring rule with no natural finish date is exempt from the required period. Keep its next dated instance in `next_occurrence` and a schedule record. Do not give the rule a fabricated end date. If the user supplies a finite period for the recurring rule itself, preserve it separately from occurrence dates.
 
-`due_month` is retained for a known month-only external deadline. It does not supply or replace `planned_end_date`; do not invent a precise deadline date from it. Existing `planned_date` and `due` keys are read as aliases for `planned_start_date` and `planned_end_date` while users migrate existing records. New records use the new names. If old and new keys appear together, their values must agree; see [task-date-migration.md](task-date-migration.md) before changing existing records.
+`due_month` is retained for a known month-only external deadline. It does not supply or replace `planned_end_date`; do not invent a precise deadline date from it. Existing `planned_date` and `due` keys are read as aliases for `planned_start_date` and `planned_end_date` while users migrate existing records. New records use the new names. If old and new keys appear together, their values must agree; see [TaskUpdate.md](bpmn/operation-bpmn/TaskUpdate.md) before changing existing records.
 
-## Weekly recurring tasks
+### Weekly recurring tasks
 
 Represent an explicitly weekly routine with one persistent active task and a separate schedule record for each dated occurrence. Use `recurrence: weekly` as the machine-readable marker and `next_occurrence: YYYY-MM-DD` for the next schedule date. Keep the human-readable rule (weekday and any stable time or place) in the task body. Do not use `planned_start_date` or `planned_end_date` as the next occurrence date. Keep the task active after an individual occurrence; mark it done or cancelled only when the recurring routine itself ends.
 
@@ -117,7 +117,7 @@ recurrence: weekly
 next_occurrence: 2026-10-04
 ```
 
-## Activity front matter
+### Activity front matter
 
 ```yaml
 ---
@@ -126,9 +126,9 @@ date: YYYY-MM-DD
 ---
 ```
 
-An activity may also have a `project_root` string. Record it for a new activity when the work's project root is known. Compute it from the resolved daybook root and project root on disk. Use a normalized relative path with `/` separators, such as `project_root: "../ProjectName"`. Use `"."` when both roots coincide, or an absolute path with `/` separators if they are on different volumes. Earlier records may omit the field. See [Find and resume earlier work](activity-capture.md#find-and-resume-earlier-work) for how it is used.
+An activity may also have a `project_root` string. Record it for a new activity when the work's project root is known. Compute it from the resolved daybook root and project root on disk. Use a normalized relative path with `/` separators, such as `project_root: "../ProjectName"`. Use `"."` when both roots coincide, or an absolute path with `/` separators if they are on different volumes. Earlier records may omit the field. See [Find and resume earlier work](bpmn/history-bpmn/ActivityHistory.md#find-and-resume-earlier-work) for how it is used.
 
-## Schedule and day-plan front matter
+### Schedule and day-plan front matter
 
 ```yaml
 ---
@@ -151,15 +151,15 @@ generated: YYYY-MM-DD
 ---
 ```
 
-## Todos
+### Todos
 
-For a new todo, use `type: todo`, persistent `id: todo-YYYYMM-NNNNN`, scalar `status: open`, and actual `created: YYYY-MM-DD`. The supported states are `open`, `done`, `cancelled`, and `transferred`; transfer requires a saved task covering the remaining action and a destination link. Priority, planned dates, `planning_state`, and a body status checkbox are not required. Use [todos.md](todos.md) for capture, cross-day updates, lists, execution, and handoff; do not confuse this record type with a task's `status: todo`.
+For a new todo, use `type: todo`, persistent `id: todo-YYYYMM-NNNNN`, scalar `status: open`, and actual `created: YYYY-MM-DD`. The supported states are `open`, `done`, `cancelled`, and `transferred`; transfer requires a saved task covering the remaining action and a destination link. Priority, planned dates, `planning_state`, and a body status checkbox are not required. Use [TodoDisposition.md](bpmn/todo-bpmn/TodoDisposition.md) for capture, cross-day updates, lists, execution, and handoff; do not confuse this record type with a task's `status: todo`.
 
-## Topics
+### Topics
 
-For a new topic, use `type: topic`, `created: YYYY-MM-DD`, and `updated: YYYY-MM-DD` with actual Asia/Tokyo dates. Preserve the creation date and update `updated` only on an actual change. A topic uses its saved path as its reference; no task-id, allocation suffix, priority, status, completion checkbox, or planned dates are required. Existing topic conventions and unknown historical dates are handled under [topics.md](topics.md#content-and-dates). Topics are maintained thematic records, not task/schedule inputs to the day-plan generator.
+For a new topic, use `type: topic`, `created: YYYY-MM-DD`, and `updated: YYYY-MM-DD` with actual Asia/Tokyo dates. Preserve the creation date and update `updated` only on an actual change. A topic uses its saved path as its reference; no task-id, allocation suffix, priority, status, completion checkbox, or planned dates are required. Existing topic conventions and unknown historical dates are handled under [TopicMaintenance.md](bpmn/operation-bpmn/TopicMaintenance.md#content-and-dates). Topics are maintained thematic records, not task/schedule inputs to the day-plan generator.
 
-## Relationship rules
+### Relationship rules
 
 When a new activity continues a known previous activity, it may contain one dedicated paragraph with a Markdown link. Use the previous activity's filename stem as the label and its path relative to the new activity as the link destination:
 
@@ -167,19 +167,19 @@ When a new activity continues a known previous activity, it may contain one dedi
 前回の記録 → [activity-20261119aab](../20261119/activity-20261119aab.md)
 ```
 
-Use the [creation CLI](operations.md#add-an-activity) to insert this link. The previous activity remains at its saved path. The link is optional and can point across current and legacy layouts. Use ordinary Markdown links for materials or related activities outside this chain.
+Use the [creation CLI](bpmn/activity-bpmn/ActivityCapture.md#record-only-unsaved-material) to insert this link. The previous activity remains at its saved path. The link is optional and can point across current and legacy layouts. Use ordinary Markdown links for materials or related activities outside this chain.
 
-Use relative links for records and retained text files within the same root, including links across months. Check that each target exists after edits. Keep supplied source URLs for event pages and emails. If multiple records use the same supporting file, reference one canonical copy at its saved path; use [attachments.md](attachments.md) when choosing a new attachment location. Prefer stable references to originals and retained results managed outside daybook, including another Git repository; never use a temporary-file path as a permanent link. Treat the original task and schedule as authoritative; a day-plan is a snapshot and should not become a second source of truth.
+Use relative links for records and retained text files within the same root, including links across months. Check that each target exists after edits. Keep supplied source URLs for event pages and emails. If multiple records use the same supporting file, reference one canonical copy at its saved path; use [RetainMaterial.md](bpmn/operation-bpmn/RetainMaterial.md) when choosing a new attachment location. Prefer stable references to originals and retained results managed outside daybook, including another Git repository; never use a temporary-file path as a permanent link. Treat the original task and schedule as authoritative; a day-plan is a snapshot and should not become a second source of truth.
 
 When the project root and daybook root are separate directories, keep references between them on the daybook side. Use a daybook record to point to a project file, topic, or result. Keep links, filesystem paths, URLs, and resume pointers to the daybook root or its records out of project files and repository-facing text. This applies to Markdown and other project files regardless of whether either directory is managed by Git.
 
-For a topic's current understanding and specifications, use the topic and its designated sources; for work state and completion conditions, use the task. A task retains a short actionable conclusion and links to topic detail. Source activities retain the dated attempts, observations, and corrections. Connect them to the topic using the [topic source link rules](topics.md#content-and-dates). Creating a topic does not move source activities or attachments, edit unrelated tasks, or add backlinks to older activities.
+For a topic's current understanding and specifications, use the topic and its designated sources; for work state and completion conditions, use the task. A task retains a short actionable conclusion and links to topic detail. Source activities retain the dated attempts, observations, and corrections. Connect them to the topic using the [topic source link rules](bpmn/operation-bpmn/TopicMaintenance.md#content-and-dates). Creating a topic does not move source activities or attachments, edit unrelated tasks, or add backlinks to older activities.
 
 When a task has implementation milestones or a firm external deadline in addition to its planned work period, label each date's meaning in the body and preserve the source. Do not silently reinterpret a `planned_end_date` as a firm external deadline.
 
-## List display
+### List display
 
-For a todo list or a broader remaining-work overview, follow [Lists and related records](todos.md#lists-and-related-records); todo lists include open items across months, separately from task lists. For a task-list request, display this header and one row per selected task:
+For a todo list or a broader remaining-work overview, follow [Lists and related records](bpmn/todo-bpmn/TodoDisposition.md#lists-and-related-records); todo lists include open items across months, separately from task lists. For a task-list request, display this header and one row per selected task:
 
 ```text
 ID / Priority / Status / Planning state / Planned start / Planned end / Title

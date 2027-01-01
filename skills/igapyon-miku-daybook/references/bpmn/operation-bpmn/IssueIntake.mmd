@@ -15,8 +15,12 @@ flowchart TD
     n5["close の個別判定・承認・検証"]
 %% miku:anchor Report
     n6["ローカルと GitHub の結果を確認"]
+%% miku:anchor AfterLocal
+    n7{"コメント処理の要否"}
+%% miku:anchor AfterReceipt
+    n8{"close の要否"}
 %% miku:anchor Done
-    n7(("操作の確認完了"))
+    n9(("操作の確認完了"))
 %% miku:anchor Flow1
     n0 --> n1
 %% miku:anchor Flow2
@@ -24,10 +28,18 @@ flowchart TD
 %% miku:anchor Flow3
     n2 --> n3
 %% miku:anchor Flow4
-    n3 --> n4
+    n3 --> n7
 %% miku:anchor Flow5
-    n4 --> n5
+    n4 --> n8
 %% miku:anchor Flow6
     n5 --> n6
 %% miku:anchor Flow7
-    n6 --> n7
+    n6 --> n9
+%% miku:anchor AfterLocalReceipt
+    n7 -->|"receipt"| n4
+%% miku:anchor AfterLocalReport
+    n7 -->|"report"| n6
+%% miku:anchor AfterReceiptClose
+    n8 -->|"close"| n5
+%% miku:anchor AfterReceiptReport
+    n8 -->|"report"| n6

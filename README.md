@@ -148,9 +148,12 @@ activity の設定は `project root` の `README.md` に書き、activity は `d
 
 ## BPMN の実行環境と工程
 
-通常の起動では `DaybookStartup.bpmn` を実行し、root と設定を確認してから、
-準備完了を伝えるか、依頼された操作へ引き渡します。activity の保存が必要な場合は
-`ActivitySave.bpmn` を実行します。
+初回の DaybookStartup が root と設定を読み、具体的な依頼を DaybookRequest に渡します。
+以後の依頼は DaybookRequest から開始します。対象の操作を呼び出し、結果を検証して ActivityCapture で記録の要否を判定します。
+途中の保存にも ActivityCapture を使います。保存が必要な場合は ActivitySave に新規作成または更新を渡します。
+
+- [依頼の処理](skills/igapyon-miku-daybook/references/bpmn/startup-bpmn/DaybookRequest.bpmn)
+- [activity の記録判断](skills/igapyon-miku-daybook/references/bpmn/activity-bpmn/ActivityCapture.bpmn)
 
 スキル内に miku-bpmn 0.8.3（`scripts/miku-bpmn.mjs`）と BPMN 定義（`references/bpmn/`）を同梱します。Node.js 22 以上で動作し、実行時に miku-bpmn-skills のインストールや隣接 checkout は不要です。既存のインストールは、CLI と定義を同梱した配布版に更新してください。
 公開仕様は [miku-bpmn](https://github.com/igapyon/miku-bpmn) の docs/runtime.md を参照してください。同梱 CLI は [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) に添付された ZIP から取得します。更新手順は [DEVELOPMENT.md](DEVELOPMENT.md#bpmn-ランタイムの更新) を参照してください。
@@ -158,17 +161,17 @@ activity の設定は `project root` の `README.md` に書き、activity は `d
 activity の履歴確認や再開先の特定には
 `references/bpmn/history-bpmn/ActivityHistory.bpmn` を使います。
 
-起動の定義や CLI を利用できない場合は、理由を伝えて既存の手順で起動します。
+起動の定義や CLI を利用できない場合は、理由を伝えて対の Markdown の指示を使います。
 activity の保存に必要な定義や CLI を利用できない場合は保存を保留します。
 詳しくは [起動手順](skills/igapyon-miku-daybook/SKILL.md#startup-and-request-routing) と
-[activity の保存手順](skills/igapyon-miku-daybook/references/activity-workflow.md#save-through-bpmn) を参照してください。
+[activity の記録判断](skills/igapyon-miku-daybook/references/bpmn/activity-bpmn/ActivityCapture.md) を参照してください。
 
 使い方と各操作の前提は [SKILL.md](skills/igapyon-miku-daybook/SKILL.md) を参照してください。
 作業記録は利用する daybook のディレクトリに保存します。
 
 ### その他の BPMN 工程
 
-BPMN が工程の順序と分岐を管理し、AI が各工程で既存の手順に沿って判断し、必要な CLI を実行します。
+BPMN が工程の順序と分岐を管理し、AI が各工程で同名の Markdown にある工程別の指示で判断し、必要な CLI を実行します。
 
 - [起動](skills/igapyon-miku-daybook/references/bpmn/startup-bpmn/DaybookStartup.bpmn)
 - [activity 保存](skills/igapyon-miku-daybook/references/bpmn/activity-bpmn/ActivitySave.bpmn)

@@ -10,7 +10,11 @@
 
 ## 対象と出典の照合 [miku:bpmn:task:Resolve]
 
-todos.md に従い、保留する一つのアクションと発生元を確認し、既存 todo を探します。
+保留する一つのアクションと発生元を確認し、既存 todo を探します。
+
+For a todo operation, follow [TodoDisposition.md](../todo-bpmn/TodoDisposition.md). Keep one deferred action per creation-date `todos/YYYY/YYYYMM/YYYYMMDD/` file, without requiring priority or planned dates. Read legacy `YYYY/YYYYMM/todos/` records and keep their saved paths on ordinary updates. Show open items across all dates by default; work can proceed through activities without a task. Keep completion, cancellation, and transfer to a saved task distinct, and preserve the origin links. A request to work on a specific todo includes maintaining that todo's supported remaining action and outcome; activity-only and file restrictions still take precedence.
+
+Before saving the todo, obtain its originating activity via ActivityCapture when needed. Resolve the saved path before linking. Use TodoDisposition for the persisted todo rules under Location, identity, and content. Check the origin activity before assigning a todo-id.
 
 ## 保存先と内容の確認・保存 [miku:bpmn:task:Save]
 
@@ -22,7 +26,7 @@ todo-id、状態、保存先とリンクを確認して報告します。
 
 ## 操作の確認完了 [miku:bpmn:endEvent:Done]
 
-既存の activity 記録ルールを適用します。
+親工程の記録判断へ結果を返します。
 
 <!-- miku:anchor Flow1 -->
 `Start` から `Resolve` への経路です。
