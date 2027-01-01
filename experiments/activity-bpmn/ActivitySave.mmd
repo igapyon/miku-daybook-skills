@@ -1,0 +1,43 @@
+%% Generated from BPMN
+%% miku:anchor ActivitySave
+flowchart TD
+%% miku:anchor Start
+    n0(("開始"))
+%% miku:anchor Decide
+    n1["競合後の再判断"]
+%% miku:anchor Route
+    n2{"保存方法"}
+%% miku:anchor Create
+    n3["新規保存"]
+%% miku:anchor Update
+    n4["既存 activity の更新"]
+%% miku:anchor Outcome
+    n5{"更新結果"}
+%% miku:anchor Report
+    n6["確認と報告"]
+%% miku:anchor Done
+    n7(("終了"))
+%% miku:anchor Retry
+    n8{"再判断結果"}
+%% miku:anchor Flow1
+    n0 --> n2
+%% miku:anchor Flow2
+    n1 --> n8
+%% miku:anchor Flow3
+    n8 -->|"skip"| n7
+%% miku:anchor Flow4
+    n2 -->|"create"| n3
+%% miku:anchor Flow5
+    n2 -->|"update"| n4
+%% miku:anchor Flow6
+    n3 --> n6
+%% miku:anchor Flow7
+    n4 --> n5
+%% miku:anchor Flow8
+    n5 -->|"conflict"| n1
+%% miku:anchor Flow9
+    n5 -->|"saved"| n6
+%% miku:anchor Flow10
+    n6 --> n7
+%% miku:anchor Flow11
+    n8 -->|"update"| n4

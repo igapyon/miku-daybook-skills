@@ -1,0 +1,24 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:activity">
+  <bpmn:process id="ActivitySave">
+    <bpmn:startEvent id="Start" name="開始"/>
+    <bpmn:task id="Decide" name="競合後の再判断"/>
+    <bpmn:exclusiveGateway id="Route" name="保存方法"/>
+    <bpmn:task id="Create" name="新規保存"/>
+    <bpmn:task id="Update" name="既存 activity の更新"/>
+    <bpmn:exclusiveGateway id="Outcome" name="更新結果"/>
+    <bpmn:task id="Report" name="確認と報告"/>
+    <bpmn:endEvent id="Done" name="終了"/>
+    <bpmn:exclusiveGateway id="Retry" name="再判断結果"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Route"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Decide" targetRef="Retry"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Retry" targetRef="Done" name="skip"><bpmn:conditionExpression>Decide.route == "skip"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Route" targetRef="Create" name="create"><bpmn:conditionExpression>input.route == "create"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Route" targetRef="Update" name="update"><bpmn:conditionExpression>input.route == "update"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow6" sourceRef="Create" targetRef="Report"/>
+    <bpmn:sequenceFlow id="Flow7" sourceRef="Update" targetRef="Outcome"/>
+    <bpmn:sequenceFlow id="Flow8" sourceRef="Outcome" targetRef="Decide" name="conflict"><bpmn:conditionExpression>Update.result == "conflict"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow9" sourceRef="Outcome" targetRef="Report" name="saved"><bpmn:conditionExpression>Update.result == "saved"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow10" sourceRef="Report" targetRef="Done"/>
+    <bpmn:sequenceFlow id="Flow11" sourceRef="Retry" targetRef="Update" name="update"><bpmn:conditionExpression>Decide.route == "update"</bpmn:conditionExpression></bpmn:sequenceFlow>
+  </bpmn:process>
+</bpmn:definitions>
