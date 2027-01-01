@@ -1,5 +1,0 @@
-# Topic and attachment placement
-
-For attachments and topics, follow [Choose the attachments and topics directories](operations.md#choose-the-attachments-and-topics-directories). Apply the first matching rule for each type independently. Use the user's specified location when given. Otherwise use the matching directory directly under the project root if it exists, or the corresponding directory under the daybook root if it does not. Read or update a specific existing file at its saved path.
-
-For a topic operation, follow [topics.md](topics.md). Keep themes under the selected `topics/` directory or the location specified by the user. Files directly there and files in useful subdirectories are both valid. Preserve saved paths, express other relationships with links, and reorganize only within the requested scope. A topic can grow from a short finding without a task and has no task priority, status, or planned dates. Do not automatically extract existing task bodies or relocate their attachments.

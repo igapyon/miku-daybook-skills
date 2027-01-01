@@ -42,3 +42,117 @@ SHAで固定して、同じスキルディレクトリを取得します。
 3. README と SKILL.md の同梱版を更新します。`node scripts/check-runtime.mjs` で版と SHA-256 を照合します。配布 ZIP のビルドでは、この照合に続いて BPMN 定義も検査します。
 
 daybook の実行手順は、その版に同梱する CLI と BPMN 定義を対象にします。旧 CLI の探索経路や、旧版で開始した BPMN 実行の再開互換性は原則として保証しません。更新前に進行中の実行を完了させてください。
+
+## BPMN 工程の変更と検査
+
+業務手順は skills/igapyon-miku-daybook/references/bpmn/ で管理します。XML の task ID と同名の Markdown 内のアンカーを合わせます。判断結果の列挙値を出力契約に宣言し、対応する条件式を XML に置きます。既存の入出力や途中の保存条件を変えるときは呼び出し元と再開経路も確認します。records.md に共通の記録仕様があります。
+
+別ディレクトリの子工程を読み込むため、定義のルートを references/bpmn に揃えます。プロセスを追加した場合は DaybookRequest の操作判定と import、SKILL.md の入口にも反映します。図の更新には同梱 CLI の mermaid を使います。
+
+```sh
+node scripts/check-runtime.mjs
+node skills/igapyon-miku-daybook/scripts/miku-bpmn.mjs split-check skills/igapyon-miku-daybook/references/bpmn
+npm test
+npm run build:bundle:zip
+```
+
+空の作業領域へ ZIP を展開し、DAYBOOK_TEST_SKILL に展開したスキルの絶対パスを指定して `node --test scripts/daybook-bpmn.test.mjs` を実行できます。経路テストはエージェントの応答を模擬し、呼び出し、入力、終了結果と履歴を照合します。実際のファイル操作は CLI のテストで検査します。
+
+### 会話から確認するケース
+
+- 「daybook を使って」で Ready まで進み、設定だけを読みます。「前回どこまで？」では project の候補と確認範囲を表示します。複数候補なら選択を待ちます。
+- 「ここから記録しないで」の後に作業し、記録を再開します。区間内の内容が次の保存からも除かれることを確認します。「ここまでを記録」で同じ記録を再指定し、保存済みのパスを確認します。
+- 「todo の一部を task にして」で保存直後に中断し、再開後に引き継ぎ先が一つで残作業が open になることを確認します。
+- Issue の模擬応答でローカル適用後の中断、コメント拒否、送信結果不明、コメント反映済み、close のみ拒否を再現します。保留中の応答 ID と証跡で再開し、二重適用と未承認の送信がないことを確認します。
+
+### 移行対応表
+
+旧資料の節名と移行先の工程 ID を示します。同じ節を複数工程が使う場合は最初の参照先を示します。
+
+| 旧資料と節 | 工程 |
+| --- | --- |
+| operations / Task and activity responsibilities | DaybookRequest.Classify |
+| operations / Choose how to consolidate activities | TaskRegistration.Match |
+| operations / Task completion and scope | TaskUpdate.Inspect |
+| operations / Task updates during requested work | TaskUpdate.Update |
+| operations / Resolve the project root and daybook root | DaybookStartup.ResolveRoots |
+| operations / Choose the attachments and topics directories | DaybookRequest.Classify |
+| operations / Reuse completed setup checks | DaybookRequest.Classify |
+| operations / Add a task | TaskRegistration.Prepare |
+| operations / Update a task | TaskUpdate.Update |
+| operations / Store an attachment | RetainMaterial.Retain |
+| operations / Register a weekly recurring task | WeeklyMaintenance.Scope |
+| operations / Explicitly roll over weekly recurring tasks | WeeklyMaintenance.Apply |
+| operations / Add or update a schedule | ScheduleMaintenance.Save |
+| operations / Add an activity | ActivityCapture.Assess |
+| operations / Task list | RecordList.Collect |
+| operations / Find tasks related to a URL | UrlTaskLookup.Read |
+| operations / Git operations on the work repository | DaybookRequest.Classify |
+| operations / Explicitly import GitHub Issues | IssueIntake.Capture |
+| operations / Generate a day-plan | GenerateDayPlan.Generate |
+| operations / Finish the operation | DaybookRequest.Finish |
+| activity-capture / Active use and recording scope | ActivityCapture.Assess |
+| activity-capture / Daybook settings | DaybookStartup.ReadSettings |
+| activity-capture / Activity clock times | ActivityCapture.Assess |
+| activity-capture / Choose the recording mode | ActivityCapture.Assess |
+| activity-capture / Interpret a new topic in context | DaybookRequest.Classify |
+| activity-capture / Find and resume earlier work | ActivityHistory.Search |
+| activity-capture / Capture checkpoints and episode boundaries | ActivityCapture.Assess |
+| activity-capture / Record only unsaved material | ActivityCapture.Assess |
+| activity-capture / Edit activities over time | ActivityCapture.Assess |
+| activity-capture / Receive and read a URL | UrlReview.Read |
+| activity-capture / Find related past activities | UrlReview.Compare |
+| activity-capture / Save and report the record | ActivitySave.Report |
+| issue-import / Boundaries | IssueIntake.Capture |
+| issue-import / 1. Check the local CLI and prepare the intake files | IssueIntake.Capture |
+| issue-import / 2. Check Issue-intake capability | IssueIntake.Capture |
+| issue-import / 3. Read only the requested Issues with miku-scm | IssueIntake.Capture |
+| issue-import / 4. Interpret Issues and write the manifest | IssueIntake.Capture |
+| issue-import / 5. Prepare and review the local plan | IssueIntake.Plan |
+| issue-import / 6. Refresh evidence and apply locally | IssueIntake.Local |
+| issue-import / 7. Post and verify the receipt with miku-scm | IssueIntake.Receipt |
+| issue-import / 8. Close intake only after verified comment | IssueIntake.Close |
+| issue-import / 9. Status and errors | IssueIntake.Report |
+| topics / Responsibilities and scope | TopicMaintenance.Resolve |
+| topics / Location and discovery | TopicMaintenance.Resolve |
+| topics / Content and dates | TopicMaintenance.Save |
+| topics / Create or update | TopicMaintenance.Save |
+| todos / Responsibilities and capture | TodoDisposition.Inspect |
+| todos / Location, identity, and content | TodoDisposition.Inspect |
+| todos / Create, update, and execute | TodoDisposition.Update |
+| todos / Transfer to a task | TodoDisposition.Destination |
+| todos / Lists and related records | TodoDisposition.Report |
+| notification / Current design | NotificationMaintenance.Inspect |
+| notification / Bundled runnable files | NotificationMaintenance.Inspect |
+| notification / Configuration | NotificationMaintenance.Apply |
+| notification / Troubleshooting order | NotificationMaintenance.Apply |
+| notification / Boundaries | NotificationMaintenance.Report |
+| attachments / Choose where information belongs | RetainMaterial.Decide |
+| attachments / Decide what to retain | RetainMaterial.Decide |
+| attachments / Store text attachments | RetainMaterial.Retain |
+| attachments / Durable references and undecided storage | RetainMaterial.Retain |
+| attachments / Temporary source and conversion files | RetainMaterial.Retain |
+| attachments / Extremely rare binary exception | RetainMaterial.Retain |
+| attachments / Existing attachments | RetainMaterial.Retain |
+| url-task-lookup / Read the source and find candidates | UrlTaskLookup.Read |
+| url-task-lookup / Report the relationship | UrlTaskLookup.Match |
+| url-task-lookup / Apply a requested record update | UrlTaskLookup.Report |
+| waypoints / Find and resume earlier work | ActivityHistory.Search |
+| waypoints / Resume from a Waypoint | ActivityHistory.Resume |
+| waypoints / Finish a resumed scope | ActivityHistory.Resume |
+| waypoints / Check status or clean up | ActivityHistory.Report |
+| day-plan-workflow | GenerateDayPlan.Prepare |
+| task-workflow | TaskRegistration.Prepare |
+| schedule-workflow | ScheduleMaintenance.ResolveEvent |
+| todo-workflow | TodoRegistration.Resolve |
+| url-workflow | UrlReview.Read |
+| topic-workflow | TopicMaintenance.Resolve |
+| attachment-workflow | RetainMaterial.Decide |
+| notification-workflow | NotificationMaintenance.Inspect |
+| activity-workflow | ActivityCapture.Assess |
+| activity-workflow / CLI | ActivitySave.Create, Update, Report |
+| task-date-migration / task-planning-migration | TaskUpdate.Inspect |
+| records | records.md |
+| SKILL の依頼判定と編集後検証 | DaybookRequest.Classify, Finish |
+| SKILL の起動と設定 | DaybookStartup.ResolveRoots, ReadSettings |
+| SKILL の記録条件 | ActivityCapture.Assess |

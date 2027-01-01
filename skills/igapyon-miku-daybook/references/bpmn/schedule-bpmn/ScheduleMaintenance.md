@@ -16,13 +16,26 @@
 output_schema: {type: object, properties: {route: {enum: [save, report]}}, required: [route]}
 ```
 
+For schedules, use `status: scheduled` or `status: cancelled`. Keep cancellation separate from the user's participation decision; cancelled events stay in the source records but are omitted from generated day-plans. Read [records.md](../../records.md) for legacy handling.
+
+
+
 ## 保存の要否 [miku:bpmn:exclusiveGateway:Route]
 
 照合結果で分岐します。
 
 ## schedule と関係するリンクを保存 [miku:bpmn:task:Save]
 
-operations.md の Add or update a schedule と records.md に従って保存します。イベントの中止は cancelled として履歴に残し、振替時は旧回を保持して新しい回を登録または更新します。日程変更で保存先が変わる場合や関連 task がある場合は必要な参照を揃えます。途中で失敗したら保存済みの内容と参照を照合し、未反映箇所を確認してから続けます。
+records.md に従って保存します。イベントの中止は cancelled として履歴に残し、振替時は旧回を保持して新しい回を登録または更新します。日程変更で保存先が変わる場合や関連 task がある場合は必要な参照を揃えます。途中で失敗したら保存済みの内容と参照を照合し、未反映箇所を確認してから続けます。
+
+### Add or update a schedule
+
+1. Resolve the event date, start/end times, doors time, place, participation status, and source URL. New schedules use `status: scheduled`; set `status: cancelled` only when the event itself will not happen. Keep the user's participation decision separate.
+2. Store the event in the month in which it occurs.
+3. Use a separate file for every unrelated event, including two events on one day.
+4. If a date or participation decision changes, update the schedule body and links to related tasks together. When the event is cancelled, keep the schedule record with `status: cancelled`; do not present it as an active event or delete it as a dummy. For a rescheduled event, retain the cancelled occurrence as history and create or update the schedule for the new date with `status: scheduled`.
+
+Do not infer attendance, ticket purchase, registration, or a rehearsal role from a general event description. Preserve distinctions such as “ticket purchased” versus “reception not yet registered”.
 
 ## 保存結果または確認事項を報告 [miku:bpmn:task:Report]
 

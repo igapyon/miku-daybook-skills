@@ -1,0 +1,39 @@
+%% Generated from BPMN
+%% miku:anchor ActivityCapture
+flowchart TD
+%% miku:anchor Start
+    n0(("開始"))
+%% miku:anchor Assess
+    n1["保存の要否と対象"]
+%% miku:anchor Route
+    n2{"経路"}
+%% miku:anchor Excluded
+    n3(("記録禁止"))
+%% miku:anchor Deferred
+    n4(("保留"))
+%% miku:anchor Empty
+    n5(("対象なし"))
+%% miku:anchor Recorded
+    n6(("記録済み"))
+%% miku:anchor Save
+    n7[["保存"]]
+%% miku:anchor Done
+    n8(("終了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 -->|"excluded"| n3
+%% miku:anchor Flow4
+    n2 -->|"defer"| n4
+%% miku:anchor Flow5
+    n2 -->|"empty"| n5
+%% miku:anchor Flow6
+    n2 -->|"recorded"| n6
+%% miku:anchor Flow7
+    n2 -->|"create"| n7
+%% miku:anchor Flow8
+    n2 -->|"update"| n7
+%% miku:anchor Flow9
+    n7 --> n8

@@ -7,13 +7,19 @@
     <bpmn:task id="Receipt" name="受付コメントの個別判定・承認・検証"/>
     <bpmn:task id="Close" name="close の個別判定・承認・検証"/>
     <bpmn:task id="Report" name="ローカルと GitHub の結果を確認"/>
+    <bpmn:exclusiveGateway id="AfterLocal" name="コメント処理の要否"/>
+    <bpmn:exclusiveGateway id="AfterReceipt" name="close の要否"/>
     <bpmn:endEvent id="Done" name="操作の確認完了"/>
     <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Capture"/>
     <bpmn:sequenceFlow id="Flow2" sourceRef="Capture" targetRef="Plan"/>
     <bpmn:sequenceFlow id="Flow3" sourceRef="Plan" targetRef="Local"/>
-    <bpmn:sequenceFlow id="Flow4" sourceRef="Local" targetRef="Receipt"/>
-    <bpmn:sequenceFlow id="Flow5" sourceRef="Receipt" targetRef="Close"/>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Local" targetRef="AfterLocal"/>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Receipt" targetRef="AfterReceipt"/>
     <bpmn:sequenceFlow id="Flow6" sourceRef="Close" targetRef="Report"/>
     <bpmn:sequenceFlow id="Flow7" sourceRef="Report" targetRef="Done"/>
+    <bpmn:sequenceFlow id="AfterLocalReceipt" sourceRef="AfterLocal" targetRef="Receipt" name="receipt"><bpmn:conditionExpression>Local.route == "receipt"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="AfterLocalReport" sourceRef="AfterLocal" targetRef="Report" name="report"><bpmn:conditionExpression>Local.route == "report"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="AfterReceiptClose" sourceRef="AfterReceipt" targetRef="Close" name="close"><bpmn:conditionExpression>Receipt.route == "close"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="AfterReceiptReport" sourceRef="AfterReceipt" targetRef="Report" name="report"><bpmn:conditionExpression>Receipt.route == "report"</bpmn:conditionExpression></bpmn:sequenceFlow>
   </bpmn:process>
 </bpmn:definitions>

@@ -1,0 +1,22 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:ActivityCapture">
+  <bpmn:process id="ActivityCapture" name="activity の記録判断">
+    <bpmn:startEvent id="Start" name="開始"/>
+    <bpmn:task id="Assess" name="保存の要否と対象"/>
+    <bpmn:exclusiveGateway id="Route" name="経路"/>
+    <bpmn:endEvent id="Excluded" name="記録禁止"/>
+    <bpmn:endEvent id="Deferred" name="保留"/>
+    <bpmn:endEvent id="Empty" name="対象なし"/>
+    <bpmn:endEvent id="Recorded" name="記録済み"/>
+    <bpmn:callActivity id="Save" name="保存" calledElement="ActivitySave"/>
+    <bpmn:endEvent id="Done" name="終了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Assess"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Assess" targetRef="Route"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Route" targetRef="Excluded" name="excluded"><bpmn:conditionExpression>Assess.route == "excluded"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Route" targetRef="Deferred" name="defer"><bpmn:conditionExpression>Assess.route == "defer"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Route" targetRef="Empty" name="empty"><bpmn:conditionExpression>Assess.route == "empty"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow6" sourceRef="Route" targetRef="Recorded" name="recorded"><bpmn:conditionExpression>Assess.route == "recorded"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow7" sourceRef="Route" targetRef="Save" name="create"><bpmn:conditionExpression>Assess.route == "create"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow8" sourceRef="Route" targetRef="Save" name="update"><bpmn:conditionExpression>Assess.route == "update"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow9" sourceRef="Save" targetRef="Done"/>
+  </bpmn:process>
+</bpmn:definitions>

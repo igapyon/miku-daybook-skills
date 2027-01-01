@@ -25,10 +25,8 @@ try {
   });
   const definitions = path.join(contents, skill, "references", "bpmn");
   const cli = path.join(contents, skill, "scripts/miku-bpmn.mjs");
-  for (const dir of fs.readdirSync(definitions).filter(name => name.endsWith("-bpmn"))) {
-    execFileSync(process.execPath, [cli, "split-check", path.join(definitions, dir)], { stdio: "inherit" });
-  }
-  for (const entry of ["startup-bpmn/DaybookStartup", "activity-bpmn/ActivitySave"]) {
+  execFileSync(process.execPath, [cli, "split-check", definitions], { stdio: "inherit" });
+  for (const entry of ["startup-bpmn/DaybookStartup", "activity-bpmn/ActivitySave", "startup-bpmn/DaybookRequest", "activity-bpmn/ActivityCapture"]) {
     fs.accessSync(path.join(definitions, entry + ".bpmn"));
   }
   const zipPath = path.join(temporary, zipName);

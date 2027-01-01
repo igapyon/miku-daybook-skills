@@ -1,0 +1,78 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:DaybookRequest">
+  <bpmn:import namespace="urn:miku-daybook:history" location="../history-bpmn/ActivityHistory.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:day-plan" location="../day-plan-bpmn/GenerateDayPlan.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/IssueIntake.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/NotificationMaintenance.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/RecordList.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/RetainMaterial.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:schedule" location="../schedule-bpmn/ScheduleMaintenance.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:task" location="../task-bpmn/TaskRegistration.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/TaskUpdate.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:todo" location="../todo-bpmn/TodoDisposition.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/TodoRegistration.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/TopicMaintenance.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/UrlReview.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/UrlTaskLookup.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:operations" location="../operation-bpmn/WeeklyMaintenance.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:import namespace="urn:miku-daybook:ActivityCapture" location="../activity-bpmn/ActivityCapture.bpmn" importType="http://www.omg.org/spec/BPMN/20100524/MODEL"/>
+  <bpmn:process id="DaybookRequest" name="依頼の処理">
+    <bpmn:startEvent id="Start" name="開始"/>
+    <bpmn:task id="Classify" name="対象を特定"/>
+    <bpmn:exclusiveGateway id="Route" name="経路"/>
+    <bpmn:callActivity id="RunActivityHistory" name="ActivityHistory" calledElement="ActivityHistory"/>
+    <bpmn:callActivity id="RunGenerateDayPlan" name="GenerateDayPlan" calledElement="GenerateDayPlan"/>
+    <bpmn:callActivity id="RunIssueIntake" name="IssueIntake" calledElement="IssueIntake"/>
+    <bpmn:callActivity id="RunNotificationMaintenance" name="NotificationMaintenance" calledElement="NotificationMaintenance"/>
+    <bpmn:callActivity id="RunRecordList" name="RecordList" calledElement="RecordList"/>
+    <bpmn:callActivity id="RunRetainMaterial" name="RetainMaterial" calledElement="RetainMaterial"/>
+    <bpmn:callActivity id="RunScheduleMaintenance" name="ScheduleMaintenance" calledElement="ScheduleMaintenance"/>
+    <bpmn:callActivity id="RunTaskRegistration" name="TaskRegistration" calledElement="TaskRegistration"/>
+    <bpmn:callActivity id="RunTaskUpdate" name="TaskUpdate" calledElement="TaskUpdate"/>
+    <bpmn:callActivity id="RunTodoDisposition" name="TodoDisposition" calledElement="TodoDisposition"/>
+    <bpmn:callActivity id="RunTodoRegistration" name="TodoRegistration" calledElement="TodoRegistration"/>
+    <bpmn:callActivity id="RunTopicMaintenance" name="TopicMaintenance" calledElement="TopicMaintenance"/>
+    <bpmn:callActivity id="RunUrlReview" name="UrlReview" calledElement="UrlReview"/>
+    <bpmn:callActivity id="RunUrlTaskLookup" name="UrlTaskLookup" calledElement="UrlTaskLookup"/>
+    <bpmn:callActivity id="RunWeeklyMaintenance" name="WeeklyMaintenance" calledElement="WeeklyMaintenance"/>
+    <bpmn:task id="Finish" name="操作結果を検証"/>
+    <bpmn:callActivity id="Capture" name="記録判断" calledElement="ActivityCapture"/>
+    <bpmn:task id="Reply" name="結果をまとめる"/>
+    <bpmn:endEvent id="Done" name="終了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Classify"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Classify" targetRef="Route"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Route" targetRef="RunActivityHistory" name="ActivityHistory"><bpmn:conditionExpression>Classify.route == "ActivityHistory"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Route" targetRef="RunGenerateDayPlan" name="GenerateDayPlan"><bpmn:conditionExpression>Classify.route == "GenerateDayPlan"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Route" targetRef="RunIssueIntake" name="IssueIntake"><bpmn:conditionExpression>Classify.route == "IssueIntake"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow6" sourceRef="Route" targetRef="RunNotificationMaintenance" name="NotificationMaintenance"><bpmn:conditionExpression>Classify.route == "NotificationMaintenance"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow7" sourceRef="Route" targetRef="RunRecordList" name="RecordList"><bpmn:conditionExpression>Classify.route == "RecordList"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow8" sourceRef="Route" targetRef="RunRetainMaterial" name="RetainMaterial"><bpmn:conditionExpression>Classify.route == "RetainMaterial"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow9" sourceRef="Route" targetRef="RunScheduleMaintenance" name="ScheduleMaintenance"><bpmn:conditionExpression>Classify.route == "ScheduleMaintenance"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow10" sourceRef="Route" targetRef="RunTaskRegistration" name="TaskRegistration"><bpmn:conditionExpression>Classify.route == "TaskRegistration"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow11" sourceRef="Route" targetRef="RunTaskUpdate" name="TaskUpdate"><bpmn:conditionExpression>Classify.route == "TaskUpdate"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow12" sourceRef="Route" targetRef="RunTodoDisposition" name="TodoDisposition"><bpmn:conditionExpression>Classify.route == "TodoDisposition"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow13" sourceRef="Route" targetRef="RunTodoRegistration" name="TodoRegistration"><bpmn:conditionExpression>Classify.route == "TodoRegistration"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow14" sourceRef="Route" targetRef="RunTopicMaintenance" name="TopicMaintenance"><bpmn:conditionExpression>Classify.route == "TopicMaintenance"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow15" sourceRef="Route" targetRef="RunUrlReview" name="UrlReview"><bpmn:conditionExpression>Classify.route == "UrlReview"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow16" sourceRef="Route" targetRef="RunUrlTaskLookup" name="UrlTaskLookup"><bpmn:conditionExpression>Classify.route == "UrlTaskLookup"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow17" sourceRef="Route" targetRef="RunWeeklyMaintenance" name="WeeklyMaintenance"><bpmn:conditionExpression>Classify.route == "WeeklyMaintenance"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow18" sourceRef="Route" targetRef="Finish" name="conversation"><bpmn:conditionExpression>Classify.route == "conversation"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow19" sourceRef="RunActivityHistory" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow20" sourceRef="RunGenerateDayPlan" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow21" sourceRef="RunIssueIntake" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow22" sourceRef="RunNotificationMaintenance" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow23" sourceRef="RunRecordList" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow24" sourceRef="RunRetainMaterial" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow25" sourceRef="RunScheduleMaintenance" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow26" sourceRef="RunTaskRegistration" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow27" sourceRef="RunTaskUpdate" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow28" sourceRef="RunTodoDisposition" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow29" sourceRef="RunTodoRegistration" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow30" sourceRef="RunTopicMaintenance" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow31" sourceRef="RunUrlReview" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow32" sourceRef="RunUrlTaskLookup" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow33" sourceRef="RunWeeklyMaintenance" targetRef="Finish"/>
+    <bpmn:sequenceFlow id="Flow34" sourceRef="Finish" targetRef="Capture"/>
+    <bpmn:sequenceFlow id="Flow35" sourceRef="Capture" targetRef="Reply"/>
+    <bpmn:sequenceFlow id="Flow36" sourceRef="Reply" targetRef="Done"/>
+  </bpmn:process>
+</bpmn:definitions>
