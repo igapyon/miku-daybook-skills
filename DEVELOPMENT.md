@@ -34,3 +34,11 @@ ZIPを追加する場合は、既定ブランチ `devel` の Actions でこのWo
 `node scripts/check-daybook-runtime.mjs <展開先>/skills/igapyon-miku-daybook/assets/daybook`
 を実行します。親リポジトリは、このリポジトリの `devel` にあるコミットを
 SHAで固定して、同じスキルディレクトリを取得します。
+
+## BPMN ランタイムの更新
+
+1. [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) から、採用する版の `miku-bpmn-<version>.zip` を取得します。現在の取得元は [v0.8.2 の配布 ZIP](https://github.com/igapyon/miku-bpmn/releases/download/v0.8.2/miku-bpmn-0.8.2.zip) です。
+2. ZIP 直下の `miku-bpmn.mjs` を `skills/igapyon-miku-daybook/scripts/` に配置し、`node <CLIのパス> --version` の出力と CLI ファイルの SHA-256 を `package.json` の `bpmnRuntime` に記録します。
+3. README と SKILL.md の同梱版を更新します。`node scripts/check-runtime.mjs` で版と SHA-256 を照合します。配布 ZIP のビルドでは、この照合に続いて BPMN 定義も検査します。
+
+daybook の実行手順は、その版に同梱する CLI と BPMN 定義を対象にします。旧 CLI の探索経路や、旧版で開始した BPMN 実行の再開互換性は原則として保証しません。更新前に進行中の実行を完了させてください。
