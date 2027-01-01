@@ -37,7 +37,7 @@ SHAで固定して、同じスキルディレクトリを取得します。
 
 ## BPMN ランタイムの更新
 
-1. [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) から、採用する版の `miku-bpmn-<version>.zip` を取得します。現在の取得元は [v0.8.2 の配布 ZIP](https://github.com/igapyon/miku-bpmn/releases/download/v0.8.2/miku-bpmn-0.8.2.zip) です。
+1. [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) から、採用する版の `miku-bpmn-<version>.zip` を取得します。現在の取得元は [v0.8.3 の配布 ZIP](https://github.com/igapyon/miku-bpmn/releases/download/v0.8.3/miku-bpmn-0.8.3.zip) です。
 2. ZIP 直下の `miku-bpmn.mjs` を `skills/igapyon-miku-daybook/scripts/` に配置し、`node <CLIのパス> --version` の出力と CLI ファイルの SHA-256 を `package.json` の `bpmnRuntime` に記録します。
 3. README と SKILL.md の同梱版を更新します。`node scripts/check-runtime.mjs` で版と SHA-256 を照合します。配布 ZIP のビルドでは、この照合に続いて BPMN 定義も検査します。
 
