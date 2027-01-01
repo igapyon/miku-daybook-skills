@@ -152,11 +152,11 @@ activity の設定は `project root` の `README.md` に書き、activity は `d
 準備完了を伝えるか、依頼された操作へ引き渡します。activity の保存が必要な場合は
 `ActivitySave.bpmn` を実行します。
 
-配布 ZIP の skill 内に miku-bpmn 0.8.2（scripts/miku-bpmn.mjs）と experiments/ の定義を同梱します。Node.js 22 以上で動作し、実行時に miku-bpmn-skills のインストールや隣接 checkout は不要です。既存のインストールは、CLI と定義を同梱した配布版に更新してください。ソース利用時の定義はこのリポジトリの experiments/ にあります。
+スキル内に miku-bpmn 0.8.3（`scripts/miku-bpmn.mjs`）と BPMN 定義（`references/bpmn/`）を同梱します。Node.js 22 以上で動作し、実行時に miku-bpmn-skills のインストールや隣接 checkout は不要です。既存のインストールは、CLI と定義を同梱した配布版に更新してください。
 公開仕様は [miku-bpmn](https://github.com/igapyon/miku-bpmn) の docs/runtime.md を参照してください。同梱 CLI は [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) に添付された ZIP から取得します。更新手順は [DEVELOPMENT.md](DEVELOPMENT.md#bpmn-ランタイムの更新) を参照してください。
 
 activity の履歴確認や再開先の特定には
-`experiments/history-bpmn/ActivityHistory.bpmn` を使います。
+`references/bpmn/history-bpmn/ActivityHistory.bpmn` を使います。
 
 起動の定義や CLI を利用できない場合は、理由を伝えて既存の手順で起動します。
 activity の保存に必要な定義や CLI を利用できない場合は保存を保留します。
@@ -170,24 +170,24 @@ activity の保存に必要な定義や CLI を利用できない場合は保存
 
 BPMN が工程の順序と分岐を管理し、AI が各工程で既存の手順に沿って判断し、必要な CLI を実行します。
 
-- [起動](experiments/startup-bpmn/DaybookStartup.bpmn)
-- [activity 保存](experiments/activity-bpmn/ActivitySave.bpmn)
-- [activity の履歴確認と再開](experiments/history-bpmn/ActivityHistory.bpmn)
-- [day-plan 生成](experiments/day-plan-bpmn/GenerateDayPlan.bpmn)
-- [task 登録](experiments/task-bpmn/TaskRegistration.bpmn)
-- [schedule の登録・変更・中止](experiments/schedule-bpmn/ScheduleMaintenance.bpmn)
-- [todo の完了・中止・引き継ぎ](experiments/todo-bpmn/TodoDisposition.bpmn)
+- [起動](skills/igapyon-miku-daybook/references/bpmn/startup-bpmn/DaybookStartup.bpmn)
+- [activity 保存](skills/igapyon-miku-daybook/references/bpmn/activity-bpmn/ActivitySave.bpmn)
+- [activity の履歴確認と再開](skills/igapyon-miku-daybook/references/bpmn/history-bpmn/ActivityHistory.bpmn)
+- [day-plan 生成](skills/igapyon-miku-daybook/references/bpmn/day-plan-bpmn/GenerateDayPlan.bpmn)
+- [task 登録](skills/igapyon-miku-daybook/references/bpmn/task-bpmn/TaskRegistration.bpmn)
+- [schedule の登録・変更・中止](skills/igapyon-miku-daybook/references/bpmn/schedule-bpmn/ScheduleMaintenance.bpmn)
+- [todo の完了・中止・引き継ぎ](skills/igapyon-miku-daybook/references/bpmn/todo-bpmn/TodoDisposition.bpmn)
 
-- [既存 task の更新](experiments/operation-bpmn/TaskUpdate.bpmn)
-- [todo の登録](experiments/operation-bpmn/TodoRegistration.bpmn)
-- [topic の保存と更新](experiments/operation-bpmn/TopicMaintenance.bpmn)
-- [補助資料の保持](experiments/operation-bpmn/RetainMaterial.bpmn)
-- [URL の確認](experiments/operation-bpmn/UrlReview.bpmn)
-- [URL に関連する task の検索](experiments/operation-bpmn/UrlTaskLookup.bpmn)
-- [週次 task の保守](experiments/operation-bpmn/WeeklyMaintenance.bpmn)
-- [通知ワークフローの保守](experiments/operation-bpmn/NotificationMaintenance.bpmn)
-- [GitHub Issue の取り込み](experiments/operation-bpmn/IssueIntake.bpmn)
-- [task と todo の一覧](experiments/operation-bpmn/RecordList.bpmn)
+- [既存 task の更新](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/TaskUpdate.bpmn)
+- [todo の登録](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/TodoRegistration.bpmn)
+- [topic の保存と更新](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/TopicMaintenance.bpmn)
+- [補助資料の保持](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/RetainMaterial.bpmn)
+- [URL の確認](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/UrlReview.bpmn)
+- [URL に関連する task の検索](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/UrlTaskLookup.bpmn)
+- [週次 task の保守](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/WeeklyMaintenance.bpmn)
+- [通知ワークフローの保守](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/NotificationMaintenance.bpmn)
+- [GitHub Issue の取り込み](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/IssueIntake.bpmn)
+- [task と todo の一覧](skills/igapyon-miku-daybook/references/bpmn/operation-bpmn/RecordList.bpmn)
 
 GitHub Issue 取り込みのコメント投稿と close は、それぞれ既存の miku-scm の承認手順に従います。
 

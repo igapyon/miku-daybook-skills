@@ -14,7 +14,7 @@ When work on a specific task is requested, follow [Task updates during requested
 
 ## Save through BPMN
 
-Complete steps 1 and 2 first. Whenever they determine that an activity must be written, start the BPMN process before executing steps 3 and 4. Use `experiments/activity-bpmn/ActivitySave.bpmn` and the bundled `scripts/miku-bpmn.mjs` resolved at startup. Start with `split-run start BPMN_FILE --inputs '{"route":"create"}' --run-dir RUN_DIR --work-dir DAYBOOK_ROOT`. Use `{"route":"update"}` for an existing activity, including full-body corrections. Use a separate run directory and keep the draft and resolved target in the current context.
+Complete steps 1 and 2 first. Whenever they determine that an activity must be written, start the BPMN process before executing steps 3 and 4. Use `references/bpmn/activity-bpmn/ActivitySave.bpmn` and the bundled `scripts/miku-bpmn.mjs` resolved at startup. Start with `split-run start BPMN_FILE --inputs '{"route":"create"}' --run-dir RUN_DIR --work-dir DAYBOOK_ROOT`. Use `{"route":"update"}` for an existing activity, including full-body corrections. Use a separate run directory and keep the draft and resolved target in the current context.
 
 Follow the returned task instructions. Use the existing CLIs from steps 3 and 4 inside the BPMN write task, then report the result as in step 5. On a conflict, follow the process's reread and reconsider step. If a write may have occurred, check the record before any retry. If the definition or runtime is unavailable, report that the save is pending and identify the missing dependency.
 
