@@ -1,0 +1,21 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:history">
+  <bpmn:process id="ActivityHistory" name="activity の履歴確認と再開">
+    <bpmn:startEvent id="Start" name="activity の履歴を調べる"/>
+    <bpmn:task id="Search" name="関連する記録を絞る"/>
+    <bpmn:task id="Decide" name="到達点と次の操作を判断する"/>
+    <bpmn:exclusiveGateway id="Route" name="依頼に沿った経路"/>
+    <bpmn:task id="Report" name="結果を伝える"/>
+    <bpmn:task id="Choose" name="候補を示して選択を待つ"/>
+    <bpmn:task id="Resume" name="選定した作業に引き渡す"/>
+    <bpmn:endEvent id="Done" name="履歴確認完了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Search"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Search" targetRef="Decide"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Decide" targetRef="Route"/>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Route" targetRef="Report" name="report"><bpmn:conditionExpression>Decide.route == "report"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Route" targetRef="Choose" name="choose"><bpmn:conditionExpression>Decide.route == "choose"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow6" sourceRef="Route" targetRef="Resume" name="resume"><bpmn:conditionExpression>Decide.route == "resume"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow7" sourceRef="Report" targetRef="Done"/>
+    <bpmn:sequenceFlow id="Flow8" sourceRef="Choose" targetRef="Done"/>
+    <bpmn:sequenceFlow id="Flow9" sourceRef="Resume" targetRef="Done"/>
+  </bpmn:process>
+</bpmn:definitions>

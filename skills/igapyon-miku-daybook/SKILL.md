@@ -53,9 +53,17 @@ Weekly recurrence is maintained only for an explicit weekly-task registration or
 
 ## Startup and request routing
 
+When daybook is first invoked for use in the current context, run `DaybookStartup`, including when no operation is requested. Locate `experiments/startup-bpmn/DaybookStartup.bpmn` in the known `miku-daybook-skills` checkout or in one beside the launch root. If daybook was launched from the skill checkout itself, use that checkout. Use `src/cli.mjs` in the sibling `miku-bpmn-skills` checkout. This lookup locates the execution files only.
+
+Start with `node BPMN_CLI split-run start BPMN_FILE --run-dir RUN_DIR --work-dir LAUNCH_ROOT`, using the resolved absolute paths and a fresh run directory in an ignored workplace or system temporary directory. Follow the task instructions and carry the resolved roots and settings in the conversation context. Return `{"route":"ready"}` for a standalone invocation and `{"route":"dispatch"}` for a concrete operation. Reply to each completed task with `split-run respond RUN_ID RESPONSE_ID --value JSON --run-dir RUN_DIR`, using `{}` when the task has no declared output. At the dispatch step, finish startup and continue with the ordinary operation below. Follow-up requests in an already active context go through ordinary routing.
+
+If the startup definition or CLI cannot be used, report which component is unavailable and apply the startup rules below directly. The activity save requirements still apply.
+
 The current user's instructions take precedence over earlier conversation and repository handoff instructions. Carry forward any still-applicable operation from those sources. As a special startup step, resolve the project root and daybook root using explicit locations and the root resolution rules below, even when the skill is invoked without an operation. Read each resolved root's `README.md` if present, reading it once when the roots coincide. Defer any unresolved root until an operation needs it. Use the project root's `## Daybook settings` section for [activity settings](references/activity-capture.md#daybook-settings), and save activities in the daybook root. Apply the settings before recording for a project root that is resolved later or changes. These startup reads alone do not activate record operations. If an operation is specified, proceed within that scope; otherwise briefly acknowledge readiness and wait, deferring Git checks, record reads, and operation-specific references.
 
 After activation, a user-provided URL or a substantive discussion is eligible for activity capture even without an explicit recording command. Use the current mode below to decide when to save. Reading this skill for a meta task does not itself establish active daybook use. An ordinary end-of-work or pause signal triggers the final checkpoint below. A request to stop recording or a restriction on file changes takes effect as stated and suppresses any disallowed save. Leave an excluded interval out of later saves unless the user explicitly requests its material.
+
+Run `ActivityHistory` for the following history and resumption requests after resolving the daybook root. Use `experiments/history-bpmn/ActivityHistory.bpmn` from the same checkout as the startup definition, with the same runtime and task response protocol. Start a separate run with the resolved daybook root as `--work-dir` and follow the existing search and reporting rules below. For the choose route, finish the process before waiting for the user's selection. For the resume route, finish the process and then continue the selected work. If the definition or runtime is unavailable, report the missing component and follow the guidance below directly.
 
 For an activity list, history question, current-work question, or request to resume daybook-managed work, follow [Find and resume earlier work](references/activity-capture.md#find-and-resume-earlier-work). After activation, “前回どこまで？” and “再開したい” are enough to start looking up work. When the conversation supplies no date or subject, begin with the newest date that has activity records. Use a legacy waypoint only when the user explicitly asks to resume using a waypoint or to inspect a specific waypoint. Resolve the requested entry using the legacy guide. Ordinary history and resumption use activity records. Keep waypoint files out of those searches and link traversal, even if no activity matches or an activity links to a waypoint.
 
@@ -81,6 +89,8 @@ Activity is the common record of meaningful conversation progress, user-provided
 
 When used as activity instructions, “activity記録して”, “コマンドを記録して”, and “再現できるようにして” request a save of eligible unsaved material and switch to Detailed Activity Mode. A one-off save keeps the current mode. “activityあまり記録しないで” returns to Checkpoint Mode. Follow [activity-capture.md](references/activity-capture.md#choose-the-recording-mode) for switching, save timing, and restrictions.
 
+When an activity must be created or updated, run the [BPMN save process](references/activity-workflow.md#save-through-bpmn). The current setup uses sibling checkouts of `miku-daybook-skills` for `experiments/activity-bpmn/ActivitySave.bpmn` and `miku-bpmn-skills` for the `src/cli.mjs` runtime. The daybook distribution ZIP contains neither file. If the definition or runtime is unavailable, report the pending save and the missing dependency.
+
 Use the existing [activity CLIs](references/activity-workflow.md) and continue the same episode in its existing activity under the [date editing rules](references/activity-capture.md#edit-activities-over-time). Todo, task, and topic operations normally also produce activity records. Activity capture alone does not authorize changes to those other records. Explicit restrictions on recording or file changes override both modes.
 
 During active daybook use, a clear signal that the work or session is ending, pausing, being handed off, or about to restart is an immediate checkpoint in either mode. Check for eligible unsaved material in the scope that is ending and handle the save before the closing reply. Follow [Session-ending checkpoints](references/activity-capture.md#session-ending-checkpoints) for what to save and what to report.
@@ -104,6 +114,26 @@ During active daybook use, a clear signal that the work or session is ending, pa
 ## Core workflow
 
 Once an operation is requested, classify it before editing: todo, task, topic, schedule, activity, activity list or history, resumption, todo list, task list, day-plan, explicit URL-to-task lookup, explicit Issue import, notification, explanation, or explicit weekly-task maintenance. Prefer an activity for ordinary recording; choose a todo for an explicit TODO request or a concrete action clearly set aside for later under [todos.md](references/todos.md), a topic for a requested saved thematic summary, and a task for clear task registration, task consolidation, or task editing. If only that classification is unclear, choose an activity without a classification question. Doing concrete work or reaching a conclusion does not automatically create a todo, task, or topic. Resolve an existing record by its full ID/path/title before creating a new one. When record identity is ambiguous, use the available date, month, title, and links to narrow it; do not create a duplicate silently. Keep checks and edits within the requested records and information directly needed for their consistency.
+
+### Additional BPMN operation routes
+
+After classifying the request and before starting its operation, use the matching process below from `experiments/operation-bpmn/PROCESS.bpmn` in the same checkout as the startup definition. Use the existing split-run runtime and task response protocol, a fresh run directory, and the resolved daybook root as `--work-dir`. Use the existing operation reference as the source of decision rules, commands, file scope and approval requirements. The process coordinates those instructions. If an included step invokes the ordinary activity save, use ActivitySave. Internal steps of a running BPMN process do not start another top-level operation route for the same work.
+
+| Operation | Process |
+| --- | --- |
+| 既存 task の編集や状態変更 | `TaskUpdate` |
+| 独立して後日に行う todo の登録 | `TodoRegistration` |
+| 明示された topic の保存・更新・統合 | `TopicMaintenance` |
+| 補助資料の保持や attachment の配置 | `RetainMaterial` |
+| active な daybook での通常の URL 確認 | `UrlReview` |
+| 明示された URL-to-task lookup | `UrlTaskLookup` |
+| 明示指定された週次 task の登録・繰り越し | `WeeklyMaintenance` |
+| 明示された通知の設定・更新・調査 | `NotificationMaintenance` |
+| 明示された GitHub Issue 取り込み | `IssueIntake` |
+| 通常の task 一覧または todo 一覧 | `RecordList` |
+When a request explicitly asks for the URL-to-task lookup, use only that URL route. Ordinary URL receipt during active use follows the URL review route and its existing recording rules. Standalone topic lookup and explanations continue through their existing references.
+
+Keep the active process and its exact local run and miku-scm handoff information while awaiting input. A task is complete only when its existing requirements are satisfied or the reference explicitly allows skipping it. For Issue intake, keep comment and close approvals independent and follow the exact miku-scm review and recovery steps. When resuming, reconcile the existing local run and remote receipts before advancing. If the BPMN definition or runtime is unavailable before the operation starts, report the missing component and use the existing operation instructions. After a possible write, inspect the saved result before continuing.
 
 Read the workflow only when its operation applies. For activity capture, read the activity workflow even when the primary operation is another record type.
 

@@ -1,0 +1,21 @@
+%% Generated from BPMN
+%% miku:anchor RecordList
+flowchart TD
+%% miku:anchor Start
+    n0(("依頼を受け取る"))
+%% miku:anchor Scope
+    n1["一覧の種類と範囲の決定"]
+%% miku:anchor Collect
+    n2["現行と旧配置の検索"]
+%% miku:anchor Report
+    n3["一覧を表示"]
+%% miku:anchor Done
+    n4(("操作の確認完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 --> n3
+%% miku:anchor Flow4
+    n3 --> n4

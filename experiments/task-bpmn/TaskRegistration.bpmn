@@ -1,0 +1,18 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:task">
+  <bpmn:process id="TaskRegistration" name="task の新規登録">
+    <bpmn:startEvent id="Start" name="task 登録の依頼"/>
+    <bpmn:task id="Match" name="既存 task の照合"/>
+    <bpmn:exclusiveGateway id="Route" name="新規登録の可否"/>
+    <bpmn:task id="Prepare" name="記録内容と保存先の決定"/>
+    <bpmn:task id="Save" name="task を保存"/>
+    <bpmn:task id="Report" name="結果を確認して報告"/>
+    <bpmn:endEvent id="Done" name="登録結果の確認完了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Match"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Match" targetRef="Route"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Route" targetRef="Prepare" name="create"><bpmn:conditionExpression>Match.route == "create"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Route" targetRef="Report" name="review"><bpmn:conditionExpression>Match.route == "review"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Prepare" targetRef="Save"/>
+    <bpmn:sequenceFlow id="Flow6" sourceRef="Save" targetRef="Report"/>
+    <bpmn:sequenceFlow id="Flow7" sourceRef="Report" targetRef="Done"/>
+  </bpmn:process>
+</bpmn:definitions>

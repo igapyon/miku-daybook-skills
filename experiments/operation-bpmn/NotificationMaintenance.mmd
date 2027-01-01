@@ -1,0 +1,21 @@
+%% Generated from BPMN
+%% miku:anchor NotificationMaintenance
+flowchart TD
+%% miku:anchor Start
+    n0(("依頼を受け取る"))
+%% miku:anchor Inspect
+    n1["依頼範囲と既存構成の確認"]
+%% miku:anchor Apply
+    n2["指定された設定や診断の実行"]
+%% miku:anchor Report
+    n3["確認結果の報告"]
+%% miku:anchor Done
+    n4(("操作の確認完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 --> n3
+%% miku:anchor Flow4
+    n3 --> n4

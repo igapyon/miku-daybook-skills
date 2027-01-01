@@ -1,0 +1,21 @@
+%% Generated from BPMN
+%% miku:anchor TodoRegistration
+flowchart TD
+%% miku:anchor Start
+    n0(("依頼を受け取る"))
+%% miku:anchor Resolve
+    n1["対象と出典の照合"]
+%% miku:anchor Save
+    n2["保存先と内容の確認・保存"]
+%% miku:anchor Report
+    n3["結果の確認"]
+%% miku:anchor Done
+    n4(("操作の確認完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 --> n3
+%% miku:anchor Flow4
+    n3 --> n4

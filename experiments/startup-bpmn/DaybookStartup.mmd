@@ -1,0 +1,37 @@
+%% Generated from BPMN
+%% miku:anchor DaybookStartup
+flowchart TD
+%% miku:anchor Start
+    n0(("daybook 起動"))
+%% miku:anchor ResolveRoots
+    n1["root の解決"]
+%% miku:anchor ReadSettings
+    n2["README と設定の確認"]
+%% miku:anchor ClassifyRequest
+    n3["起動時の依頼を判定"]
+%% miku:anchor Route
+    n4{"具体的な操作があるか"}
+%% miku:anchor Ready
+    n5["準備完了を伝える"]
+%% miku:anchor Dispatch
+    n6["操作へ引き渡す"]
+%% miku:anchor Waiting
+    n7(("依頼待ち"))
+%% miku:anchor HandedOff
+    n8(("引き渡し完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 --> n3
+%% miku:anchor Flow4
+    n3 --> n4
+%% miku:anchor Flow5
+    n4 -->|"ready"| n5
+%% miku:anchor Flow6
+    n4 -->|"dispatch"| n6
+%% miku:anchor Flow7
+    n5 --> n7
+%% miku:anchor Flow8
+    n6 --> n8

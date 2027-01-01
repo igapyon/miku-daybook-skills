@@ -1,0 +1,19 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:todo">
+  <bpmn:process id="TodoDisposition" name="todo の完了・中止・引き継ぎ">
+    <bpmn:startEvent id="Start" name="todo の状態変更"/>
+    <bpmn:task id="Inspect" name="対象と変更内容の確認"/>
+    <bpmn:exclusiveGateway id="Route" name="変更の種類"/>
+    <bpmn:task id="Destination" name="activity と引き継ぎ先 task の保存"/>
+    <bpmn:task id="Update" name="todo の状態と履歴を更新"/>
+    <bpmn:task id="Report" name="結果を報告"/>
+    <bpmn:endEvent id="Done" name="確認完了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Inspect"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Inspect" targetRef="Route"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Route" targetRef="Update" name="update"><bpmn:conditionExpression>Inspect.route == "update"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Route" targetRef="Destination" name="transfer"><bpmn:conditionExpression>Inspect.route == "transfer"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Route" targetRef="Report" name="stop"><bpmn:conditionExpression>Inspect.route == "stop"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow6" sourceRef="Destination" targetRef="Update"/>
+    <bpmn:sequenceFlow id="Flow7" sourceRef="Update" targetRef="Report"/>
+    <bpmn:sequenceFlow id="Flow8" sourceRef="Report" targetRef="Done"/>
+  </bpmn:process>
+</bpmn:definitions>

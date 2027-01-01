@@ -1,0 +1,21 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:startup">
+  <bpmn:process id="DaybookStartup" name="daybook の起動">
+    <bpmn:startEvent id="Start" name="daybook 起動"/>
+    <bpmn:task id="ResolveRoots" name="root の解決"/>
+    <bpmn:task id="ReadSettings" name="README と設定の確認"/>
+    <bpmn:task id="ClassifyRequest" name="起動時の依頼を判定"/>
+    <bpmn:exclusiveGateway id="Route" name="具体的な操作があるか"/>
+    <bpmn:task id="Ready" name="準備完了を伝える"/>
+    <bpmn:task id="Dispatch" name="操作へ引き渡す"/>
+    <bpmn:endEvent id="Waiting" name="依頼待ち"/>
+    <bpmn:endEvent id="HandedOff" name="引き渡し完了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="ResolveRoots"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="ResolveRoots" targetRef="ReadSettings"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="ReadSettings" targetRef="ClassifyRequest"/>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="ClassifyRequest" targetRef="Route"/>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Route" targetRef="Ready" name="ready"><bpmn:conditionExpression>ClassifyRequest.route == "ready"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow6" sourceRef="Route" targetRef="Dispatch" name="dispatch"><bpmn:conditionExpression>ClassifyRequest.route == "dispatch"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow7" sourceRef="Ready" targetRef="Waiting"/>
+    <bpmn:sequenceFlow id="Flow8" sourceRef="Dispatch" targetRef="HandedOff"/>
+  </bpmn:process>
+</bpmn:definitions>

@@ -1,0 +1,21 @@
+%% Generated from BPMN
+%% miku:anchor GenerateDayPlan
+flowchart TD
+%% miku:anchor Start
+    n0(("day-plan 生成の依頼"))
+%% miku:anchor Prepare
+    n1["対象日と出力先を確認"]
+%% miku:anchor Generate
+    n2["既存 CLI で生成"]
+%% miku:anchor Report
+    n3["生成結果を確認して報告"]
+%% miku:anchor Done
+    n4(("生成完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 --> n3
+%% miku:anchor Flow4
+    n3 --> n4

@@ -82,8 +82,45 @@ activity の設定は `project root` の `README.md` に書き、activity は `d
 ソースから使う場合も同じディレクトリをコピーします。CLIは Node.js と
 同梱ファイルで動作します。miku-scm で Git 操作を行う場合や GitHub Issue を取り込む場合は、`igapyon-miku-scm` スキルも導入してください。
 
+### daybook の BPMN 実行環境
+
+通常の起動では `DaybookStartup.bpmn` を実行し、root と設定を確認してから、
+準備完了を伝えるか、依頼された操作へ引き渡します。activity の保存が必要な場合は
+`ActivitySave.bpmn` を実行します。
+
+現行の配布 ZIP には定義と実行 CLI が含まれないため、BPMN を使うには
+`miku-daybook-skills` と `miku-bpmn-skills` の checkout を同じ親ディレクトリに置きます。
+起動定義は前者の `experiments/startup-bpmn/`、保存定義は `experiments/activity-bpmn/`、
+実行 CLI は後者の `src/cli.mjs` にあります。起動時は launch root 自体またはその隣にある
+skill の checkout を探します。別の場所に置いた場合は、エージェントにその場所を指定してください。
+
+activity の履歴確認や再開先の特定には
+`experiments/history-bpmn/ActivityHistory.bpmn` を使います。
+
+起動の定義や CLI を利用できない場合は、理由を伝えて既存の手順で起動します。
+activity の保存に必要な定義や CLI を利用できない場合は保存を保留します。
+詳しくは [起動手順](skills/igapyon-miku-daybook/SKILL.md#startup-and-request-routing) と
+[activity の保存手順](skills/igapyon-miku-daybook/references/activity-workflow.md#save-through-bpmn) を参照してください。
+
 使い方と各操作の前提は [SKILL.md](skills/igapyon-miku-daybook/SKILL.md) を参照してください。
 作業記録は利用する daybook のディレクトリに保存します。
+
+### その他の BPMN 工程
+
+既存の操作手順に沿って、次の工程も実行します。
+
+- [既存 task の更新](experiments/operation-bpmn/TaskUpdate.bpmn)
+- [todo の登録](experiments/operation-bpmn/TodoRegistration.bpmn)
+- [topic の保存と更新](experiments/operation-bpmn/TopicMaintenance.bpmn)
+- [補助資料の保持](experiments/operation-bpmn/RetainMaterial.bpmn)
+- [URL の確認](experiments/operation-bpmn/UrlReview.bpmn)
+- [URL に関連する task の検索](experiments/operation-bpmn/UrlTaskLookup.bpmn)
+- [週次 task の保守](experiments/operation-bpmn/WeeklyMaintenance.bpmn)
+- [通知ワークフローの保守](experiments/operation-bpmn/NotificationMaintenance.bpmn)
+- [GitHub Issue の取り込み](experiments/operation-bpmn/IssueIntake.bpmn)
+- [task と todo の一覧](experiments/operation-bpmn/RecordList.bpmn)
+
+GitHub Issue 取り込みのコメント投稿と close は、それぞれ既存の miku-scm の承認手順に従います。
 
 ## 開発
 
