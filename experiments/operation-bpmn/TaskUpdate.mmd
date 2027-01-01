@@ -1,0 +1,21 @@
+%% Generated from BPMN
+%% miku:anchor TaskUpdate
+flowchart TD
+%% miku:anchor Start
+    n0(("依頼を受け取る"))
+%% miku:anchor Inspect
+    n1["対象と現在の状態の確認"]
+%% miku:anchor Update
+    n2["変更と履歴の保存"]
+%% miku:anchor Report
+    n3["変更結果の確認"]
+%% miku:anchor Done
+    n4(("操作の確認完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 --> n3
+%% miku:anchor Flow4
+    n3 --> n4

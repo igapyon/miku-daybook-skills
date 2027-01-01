@@ -1,0 +1,37 @@
+%% Generated from BPMN
+%% miku:anchor ActivityHistory
+flowchart TD
+%% miku:anchor Start
+    n0(("activity の履歴を調べる"))
+%% miku:anchor Search
+    n1["関連する記録を絞る"]
+%% miku:anchor Decide
+    n2["到達点と次の操作を判断する"]
+%% miku:anchor Route
+    n3{"依頼に沿った経路"}
+%% miku:anchor Report
+    n4["結果を伝える"]
+%% miku:anchor Choose
+    n5["候補を示して選択を待つ"]
+%% miku:anchor Resume
+    n6["選定した作業に引き渡す"]
+%% miku:anchor Done
+    n7(("履歴確認完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 --> n3
+%% miku:anchor Flow4
+    n3 -->|"report"| n4
+%% miku:anchor Flow5
+    n3 -->|"choose"| n5
+%% miku:anchor Flow6
+    n3 -->|"resume"| n6
+%% miku:anchor Flow7
+    n4 --> n7
+%% miku:anchor Flow8
+    n5 --> n7
+%% miku:anchor Flow9
+    n6 --> n7

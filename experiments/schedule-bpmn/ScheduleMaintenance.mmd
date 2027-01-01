@@ -1,0 +1,27 @@
+%% Generated from BPMN
+%% miku:anchor ScheduleMaintenance
+flowchart TD
+%% miku:anchor Start
+    n0(("schedule の依頼"))
+%% miku:anchor ResolveEvent
+    n1["対象と変更範囲を確認"]
+%% miku:anchor Route
+    n2{"保存の要否"}
+%% miku:anchor Save
+    n3["schedule と関係するリンクを保存"]
+%% miku:anchor Report
+    n4["保存結果または確認事項を報告"]
+%% miku:anchor Done
+    n5(("結果の確認完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 -->|"save"| n3
+%% miku:anchor Flow4
+    n2 -->|"report"| n4
+%% miku:anchor Flow5
+    n3 --> n4
+%% miku:anchor Flow6
+    n4 --> n5

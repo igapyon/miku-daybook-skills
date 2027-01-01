@@ -1,0 +1,13 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:operations">
+  <bpmn:process id="NotificationMaintenance" name="通知ワークフローの保守">
+    <bpmn:startEvent id="Start" name="依頼を受け取る"/>
+    <bpmn:task id="Inspect" name="依頼範囲と既存構成の確認"/>
+    <bpmn:task id="Apply" name="指定された設定や診断の実行"/>
+    <bpmn:task id="Report" name="確認結果の報告"/>
+    <bpmn:endEvent id="Done" name="操作の確認完了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Inspect"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Inspect" targetRef="Apply"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Apply" targetRef="Report"/>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Report" targetRef="Done"/>
+  </bpmn:process>
+</bpmn:definitions>

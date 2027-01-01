@@ -1,0 +1,33 @@
+%% Generated from BPMN
+%% miku:anchor TodoDisposition
+flowchart TD
+%% miku:anchor Start
+    n0(("todo の状態変更"))
+%% miku:anchor Inspect
+    n1["対象と変更内容の確認"]
+%% miku:anchor Route
+    n2{"変更の種類"}
+%% miku:anchor Destination
+    n3["activity と引き継ぎ先 task の保存"]
+%% miku:anchor Update
+    n4["todo の状態と履歴を更新"]
+%% miku:anchor Report
+    n5["結果を報告"]
+%% miku:anchor Done
+    n6(("確認完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 -->|"update"| n4
+%% miku:anchor Flow4
+    n2 -->|"transfer"| n3
+%% miku:anchor Flow5
+    n2 -->|"stop"| n5
+%% miku:anchor Flow6
+    n3 --> n4
+%% miku:anchor Flow7
+    n4 --> n5
+%% miku:anchor Flow8
+    n5 --> n6

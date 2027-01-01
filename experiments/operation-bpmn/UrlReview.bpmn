@@ -1,0 +1,13 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:operations">
+  <bpmn:process id="UrlReview" name="URL の確認">
+    <bpmn:startEvent id="Start" name="依頼を受け取る"/>
+    <bpmn:task id="Read" name="指定された URL の確認"/>
+    <bpmn:task id="Compare" name="関連する activity の照合"/>
+    <bpmn:task id="Report" name="確認結果と保存"/>
+    <bpmn:endEvent id="Done" name="操作の確認完了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Read"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Read" targetRef="Compare"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Compare" targetRef="Report"/>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Report" targetRef="Done"/>
+  </bpmn:process>
+</bpmn:definitions>

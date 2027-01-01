@@ -1,0 +1,13 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:operations">
+  <bpmn:process id="TodoRegistration" name="todo の登録">
+    <bpmn:startEvent id="Start" name="依頼を受け取る"/>
+    <bpmn:task id="Resolve" name="対象と出典の照合"/>
+    <bpmn:task id="Save" name="保存先と内容の確認・保存"/>
+    <bpmn:task id="Report" name="結果の確認"/>
+    <bpmn:endEvent id="Done" name="操作の確認完了"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Resolve"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Resolve" targetRef="Save"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Save" targetRef="Report"/>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Report" targetRef="Done"/>
+  </bpmn:process>
+</bpmn:definitions>

@@ -1,0 +1,31 @@
+%% Generated from BPMN
+%% miku:anchor TaskRegistration
+flowchart TD
+%% miku:anchor Start
+    n0(("task 登録の依頼"))
+%% miku:anchor Match
+    n1["既存 task の照合"]
+%% miku:anchor Route
+    n2{"新規登録の可否"}
+%% miku:anchor Prepare
+    n3["記録内容と保存先の決定"]
+%% miku:anchor Save
+    n4["task を保存"]
+%% miku:anchor Report
+    n5["結果を確認して報告"]
+%% miku:anchor Done
+    n6(("登録結果の確認完了"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 -->|"create"| n3
+%% miku:anchor Flow4
+    n2 -->|"review"| n5
+%% miku:anchor Flow5
+    n3 --> n4
+%% miku:anchor Flow6
+    n4 --> n5
+%% miku:anchor Flow7
+    n5 --> n6
