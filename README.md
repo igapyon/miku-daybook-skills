@@ -88,11 +88,8 @@ activity の設定は `project root` の `README.md` に書き、activity は `d
 準備完了を伝えるか、依頼された操作へ引き渡します。activity の保存が必要な場合は
 `ActivitySave.bpmn` を実行します。
 
-現行の配布 ZIP には定義と実行 CLI が含まれないため、BPMN を使うには
-`miku-daybook-skills` と `miku-bpmn-skills` の checkout を同じ親ディレクトリに置きます。
-起動定義は前者の `experiments/startup-bpmn/`、保存定義は `experiments/activity-bpmn/`、
-実行 CLI は後者の `src/cli.mjs` にあります。起動時は launch root 自体またはその隣にある
-skill の checkout を探します。別の場所に置いた場合は、エージェントにその場所を指定してください。
+配布 ZIP の skill 内に miku-bpmn 0.8.2（scripts/miku-bpmn.mjs）と experiments/ の定義を同梱します。Node.js 22 以上で動作し、実行時に miku-bpmn-skills のインストールや隣接 checkout は不要です。既存のインストールは、CLI と定義を同梱した配布版に更新してください。ソース利用時の定義はこのリポジトリの experiments/ にあります。
+公開仕様は [miku-bpmn](https://github.com/igapyon/miku-bpmn) の docs/runtime.md を参照してください。同梱 CLI は [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) に添付された ZIP から取得します。更新手順は [DEVELOPMENT.md](DEVELOPMENT.md#bpmn-ランタイムの更新) を参照してください。
 
 activity の履歴確認や再開先の特定には
 `experiments/history-bpmn/ActivityHistory.bpmn` を使います。
