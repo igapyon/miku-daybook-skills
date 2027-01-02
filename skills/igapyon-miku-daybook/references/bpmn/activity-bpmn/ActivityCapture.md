@@ -80,7 +80,7 @@ Report the path for each activity saved or confirmed to already cover the work. 
 
 ### Record only unsaved material
 
-Apply the [mode rules](ActivityCapture.md#choose-the-recording-mode) separately from deciding what to save. Compare the eligible material with the relevant saved activities before each save. Reread their current bodies to verify coverage. Use known paths or scoped searches, including the actual activity date when it is earlier than today. For each update follow [Add an activity](ActivityCapture.md#record-only-unsaved-material) and obtain a fresh snapshot of the body and its SHA-256.
+Apply the [mode rules](ActivityCapture.md#choose-the-recording-mode) separately from deciding what to save. Compare the eligible material with the relevant saved activities before each save. Reread their current bodies to verify coverage. Use known paths or scoped searches, including the actual activity date when it is earlier than today. For each update follow [Update an activity](ActivitySave.md#update-an-activity) and obtain a fresh snapshot of the body and its SHA-256.
 
 - If all requested material is already saved, make no file change and do not invoke a write CLI. Reply briefly, for example “すでに記録済みです。追加する内容はありません。” with a link to the existing activity or activities. Do not rewrite for style, allocate another suffix, or record the request or this coverage check as another activity. A date change alone does not require a new record.
 - If some material is missing, save the unsaved information under the episode and date rules, preserving earlier contributions without repeating their account. This includes omissions from an earlier save, even if no work happened after it. Report the actual additions and saved paths.
@@ -99,7 +99,7 @@ Use the activity's front matter date and today's Asia/Tokyo calendar date to cho
 
 Allow finishing edits to one continuous work episode that began before midnight and is still being finished just after midnight in the same activity. Preserve the actual sequence and identify after-midnight dates when needed. This exception ends with that continuous work; returning later for the next day's retrospective uses dated supplements or corrections. It is not a rolling 12- or 24-hour window renewed by further edits.
 
-Newly recording known past work remains allowed: use its actual activity date and distinguish the later recording date in the body. Initial creation does not reopen an already saved older episode for rewriting. All updates, including dated supplements and minor fixes, still use the activity update CLI and a fresh content/hash snapshot under [Add an activity](ActivityCapture.md#record-only-unsaved-material).
+Newly recording known past work remains allowed: use its actual activity date and distinguish the later recording date in the body. Initial creation does not reopen an already saved older episode for rewriting. All updates, including dated supplements and minor fixes, still use the activity update CLI and a fresh content/hash snapshot under [Update an activity](ActivitySave.md#update-an-activity).
 
 Apply the mode above and the user’s recording restrictions. Check the relevant saved episode for the same occurrence and facts. If they are already saved, report its path. Use the Asia/Tokyo activity date and include the verified project root. Keep a coherent episode together.
    If the user reports completed work and asks to record it, save it as their reported result. Verify or repeat the work only if the user also asks you to do so.

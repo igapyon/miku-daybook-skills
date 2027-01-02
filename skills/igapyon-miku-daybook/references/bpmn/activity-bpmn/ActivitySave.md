@@ -30,7 +30,9 @@ Use the episode, date and permitted draft established in Assess. For a direct in
 
 結果が不確かな場合は保存先を確認してから再試行する。
 
-Run the CLI using an absolute script path and explicit `--repo-root DAYBOOK`. The matching target CLI is also supported. Create with `create-activity.mjs --date YYYY-MM-DD --stdin` and supply complete Markdown with front matter containing `type: activity`, `date` and, when known, `project_root`. Add a title and the facts, decisions and next actions that matter. Pass `--previous PATH` for a new file that continues a known activity.
+### Add an activity
+
+Run the CLI using an absolute script path and explicit `--repo-root DAYBOOK`. The matching target CLI is also supported. Create with `create-activity.mjs --date YYYY-MM-DD --stdin` and supply complete Markdown with front matter containing `type: activity`, `date` and, when known, `project_root`. Write `project_root` as a path relative to the daybook root, such as `"../ProjectName"`; see [Activity front matter](../../records.md#activity-front-matter). Add a title and the facts, decisions and next actions that matter. Pass `--previous PATH` for a new file that continues a known activity.
 
 Use the Asia/Tokyo calendar date unless the user gives another date. Resolve whether this is a new episode or an update to an existing episode by reading the relevant activity titles and links for that date. New episodes use `activities/YYYY/YYYYMM/YYYYMMDD/activity-YYYYMMDDaaa.md`, then `aab…aaz, aba…zzz, aaaa…`, restarting at `aaa` each date and increasing the suffix length on overflow. Continue the resolved file for a follow-up or correction to that episode. Existing files under legacy `YYYY/YYYYMM/activities/`, including unsuffixed and one- or two-letter names, remain valid; preserve their names, links and attachments. When shorter legacy suffixes exist on the same date, the next new suffix is at least `aaa`. See [records.md](../../records.md#directory-and-filename-rules) for ordering and allocation rules. Multiple episodes in one file after parallel editing are acceptable.
 
@@ -65,7 +67,9 @@ update-activity.mjs --read で本文と SHA-256 を取得し、--expected-sha256
 output_schema: {type: object, properties: {result: {enum: [saved, conflict]}}, required: [result]}
 ```
 
-Apply the shared CLI selection and input constraints in Create. When editing an existing episode, obtain a fresh snapshot of its current content and SHA-256 for every update; never reuse either across updates. Completed setup checks may be reused under [Reuse completed setup checks](../startup-bpmn/DaybookRequest.md#reuse-completed-setup-checks), but not the activity content or hash. Obtain the snapshot with:
+### Update an activity
+
+Apply the shared CLI selection and input constraints under [Add an activity](ActivitySave.md#add-an-activity). When editing an existing episode, obtain a fresh snapshot of its current content and SHA-256 for every update; never reuse either across updates. Completed setup checks may be reused under [Reuse completed setup checks](../startup-bpmn/DaybookRequest.md#reuse-completed-setup-checks), but not the activity content or hash. Obtain the snapshot with:
 
 ```sh
 node scripts/update-activity.mjs --path activities/2026/202611/20261106/activity-20261106aaa.md --read

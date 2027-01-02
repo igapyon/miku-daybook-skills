@@ -84,11 +84,18 @@ function readCurrentActivity(repoRoot, relativePath) {
   }
 }
 
+// Record the project relative to the daybook; different volumes keep an absolute path.
+export function activityProjectRoot(repoRoot, projectDirectory) {
+  const relative = path.relative(fs.realpathSync(repoRoot), fs.realpathSync(projectDirectory));
+  return relative.split(path.sep).join("/") || ".";
+}
+
 // Return the exact snapshot whose hash must accompany a later update.
-export function readActivity({ repoRoot, path: relativePath }) {
+// Skip validation only to identify a record; validate it before use.
+export function readActivity({ repoRoot, path: relativePath, validate = true }) {
   const current = readCurrentActivity(repoRoot, relativePath);
   const content = current.content.toString("utf8");
-  validateActivityRecord(relativePath, content);
+  if (validate) validateActivityRecord(relativePath, content);
   return { path: relativePath, sha256: current.sha256, content };
 }
 

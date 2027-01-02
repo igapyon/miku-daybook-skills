@@ -1,6 +1,6 @@
 {
   "name": "miku-daybook-skills",
-  "version": "0.10.6",
+  "version": "0.10.7",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -20,7 +20,7 @@
     "yaml": "2.9.1"
   },
   "bpmnRuntime": {
-    "version": "0.8.6",
-    "sha256": "472f0864f6a65aaa1b14265e524d678ab539a27f4aa2539b4fec546667705fe9"
+    "version": "0.8.8",
+    "sha256": "eb706e569dd06b884f0b0c4e9923231e896852ce63fea09181c17b26fb63ad6e"
   }
 }

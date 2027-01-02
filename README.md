@@ -155,7 +155,7 @@ activity の設定は `project root` の `README.md` に書き、activity は `d
 - [依頼の処理](skills/igapyon-miku-daybook/references/bpmn/startup-bpmn/DaybookRequest.bpmn)
 - [activity の記録判断](skills/igapyon-miku-daybook/references/bpmn/activity-bpmn/ActivityCapture.bpmn)
 
-スキル内に miku-bpmn 0.8.6（`scripts/miku-bpmn.mjs`）と BPMN 定義（`references/bpmn/`）を同梱します。Node.js 22 以上で動作し、実行時に miku-bpmn-skills のインストールや隣接 checkout は不要です。既存のインストールは、CLI と定義を同梱した配布版に更新してください。
+スキル内に miku-bpmn 0.8.8（`scripts/miku-bpmn.mjs`）と BPMN 定義（`references/bpmn/`）を同梱します。Node.js 22 以上で動作し、実行時に miku-bpmn-skills のインストールや隣接 checkout は不要です。既存のインストールは、CLI と定義を同梱した配布版に更新してください。
 公開仕様は [miku-bpmn](https://github.com/igapyon/miku-bpmn) の docs/runtime.md を参照してください。同梱 CLI は [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) に添付された ZIP から取得します。更新手順は [DEVELOPMENT.md](DEVELOPMENT.md#bpmn-ランタイムの更新) を参照してください。
 
 activity の履歴確認や再開先の特定には
