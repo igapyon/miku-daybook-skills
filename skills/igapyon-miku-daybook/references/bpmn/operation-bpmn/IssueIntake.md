@@ -18,7 +18,7 @@ Issue intake is not part of an ordinary record update or Issue read. Use [IssueI
 
 The Agent reads Issues and comments through the installed miku-scm `github.issue.read` workflow, interprets their meaning, writes the local source and manifest fixtures, and asks the local CLI to prepare and apply only the reviewed record changes. The CLI has no network or LLM behavior. Do not treat a failed read as an empty comment list, do not claim the helper returned full comment history, exclude Daily Briefing Issue #3, and reject Pull Requests.
 
-After local apply, use the existing miku-scm Issue-comment workflow to prepare and show the exact result comment, obtain its required approval, post once, and verify it. Only after that verification, use the existing miku-scm close workflow with reason `completed`, its required approval, and verification. Record each remote outcome with `comment-result` or `close-result`. The close completes the intake request; it does not complete a daybook task. Do not commit, push, or open a PR as part of this flow. A needs-info, already-imported, excluded, or failed Issue does not receive an import comment or close.
+After local apply, use the existing miku-scm workflows to prepare the exact result comment and, when the intake includes it, the close with reason `completed`. Show both in one review and obtain one approval. The ordered batch posts and verifies the comment before it closes the Issue. Record each remote outcome with `comment-result` or `close-result`. The close completes the intake request; it does not complete a daybook task. Do not commit, push, or open a PR as part of this flow. A needs-info, already-imported, excluded, or failed Issue does not receive an import comment or close.
 
 ### Boundaries
 
@@ -32,7 +32,7 @@ After local apply, use the existing miku-scm Issue-comment workflow to prepare a
 
 ### 1. Check the local CLI and prepare the intake files
 
-Run this preparation only after an explicit Issue-intake request. Other daybook operations do not need the Issue-intake scripts. New activity creation uses its own CLI; see [DaybookRequest.md](../activity-bpmn/ActivityCapture.md#record-only-unsaved-material).
+Run this preparation only after an explicit Issue-intake request. Other daybook operations do not need the Issue-intake scripts. New activity creation uses its own CLI; see [ActivitySave.md](../activity-bpmn/ActivitySave.md#add-an-activity).
 
 Follow the [required checks for a concrete operation](../startup-bpmn/DaybookRequest.md#reuse-completed-setup-checks) to locate the daybook. Use a Git-managed daybook for Issue intake because task ID allocation reads local Git history. Start at the selected root and inspect its `scripts/`. Confirm Node.js is available with `node --version`. The bundled CLI runtime needs no package manifest, lockfile, installed dependency, or package-manager command.
 
@@ -254,9 +254,9 @@ Local の結果を使います。
 output_schema: {type: object, properties: {route: {enum: [report, close]}}, required: [route]}
 ```
 
-対象 Issue ごとにコメントの反映を検証し、明示された close の対象が残る場合だけ close。コメントのみ、拒否、検証できない場合は report。承認待ちや送信結果の復旧中は応答を保留する。
+対象 Issue ごとにコメントの反映を検証し、取り込みに close を含む Issue がある場合だけ close（一括適用で close まで済んだ場合も、結果の確認と記録のために close）。コメントのみ、拒否、検証できない場合は report。承認待ちや送信結果の復旧中は応答を保留する。
 
-手順 7 に従います。ローカル保存を検証し、投稿が対象なら既存の miku-scm の別メッセージによる exact approval を待ち、既定の runner で適用と検証を行います。承認待ちの間はこの工程を完了にしません。不確かな送信は再送しません。
+手順 7 に従います。ローカル保存を検証し、投稿が対象なら既存の miku-scm で内容を提示します。取り込みに close も含む場合は、手順 8 の事前確認を済ませ、コメントと close を一つの計画として提示します。別メッセージによる exact approval を1回待ち、既定の runner で適用と検証を行います。承認待ちの間はこの工程を完了にしません。不確かな送信は再送しません。
 
 ### 7. Post and verify the receipt with miku-scm
 
@@ -265,8 +265,8 @@ The daybook CLI never posts. If `gh` is missing, record `pending-gh` with `reaso
 1. Confirm the current canonical record files still match the saved `after_hash` values.
 2. Read the Issue and comments again through miku-scm. If a valid receipt from a configured `receipt_author_logins` identity has the same `import_id`, record `already-posted` and its exact comment URL. A marker with malformed data or an unknown author is `UNVERIFIED_RECEIPT`; stop without recreating or reposting. A different import ID is a conflict.
 3. Copy the exact saved body from `comment-<number>.md` to the miku-scm required draft path `workplace/miku-scm/issue-comments/issue-<number>-comment-<YYYYMMDDHHMM>.md`. Do not edit its body during the copy.
-4. Use `github.issue.comment.preflight`, then `github.issue.handoff.review` with its returned handoff. Show the complete Issue context and exact comment body, then wait for a separate user message whose full trimmed text is exactly `approve` or `miku-scm approve`.
-5. Record `sending` with the returned handoff reference immediately before applying. Apply only through `github.issue.handoff.apply` using that review binding and the exact approval. The miku-scm helper verifies the returned exact comment; record `posted`, exact comment URL, handoff ID, and attempt path only for a verified result.
+4. Use `github.issue.comment.preflight`. If the intake includes the close, also complete the checks in step 8 and prepare `github.issue.close.preflight` with reason `completed`. Pass the returned handoffs to one `github.issue.handoff.review`, comment first and close last. Show the complete Issue context, exact comment body, and any planned close, then wait for a separate user message whose full trimmed text is exactly `approve` or `miku-scm approve`.
+5. Record `sending` with the returned handoff reference immediately before applying. Apply only with that review binding and the exact approval: `github.issue.handoff.batch.apply` with the handoffs in reviewed order for a comment and close, or `github.issue.handoff.apply` for a comment alone. The miku-scm helper verifies the returned exact comment; record `posted`, exact comment URL, handoff ID, and attempt path only for a verified result.
 6. Map miku-scm `not-applied` to `failed`; map `unresolved` or other uncertain completion to `uncertain`. Save the reason and attempt reference. Never resend an uncertain comment. A resume is allowed only for the same reviewed plan and stored approval receipt when miku-scm proves that no comment mutation ran.
 
 For example, state updates use only the local CLI:
@@ -291,16 +291,16 @@ Receipt の結果を使います。
 
 ## close の個別判定・承認・検証 [miku:bpmn:task:Close]
 
-手順 8 に従います。対象であれば確認済みのコメントを前提とし、close に必要な別の exact approval を待ち、既定の runner で適用と検証を行います。対象外なら記録します。
+手順 8 に従います。コメントと一括で承認・適用した close は、追加の承認を求めず、miku-scm の検証結果を確認して記録します。後から別に依頼された close は、確認済みのコメントを前提とし、その close への exact approval を待ち、既定の runner で適用と検証を行います。対象外なら記録します。
 
 ### 8. Close intake only after verified comment
 
-Do not close a `needs-info`, skipped, excluded, already-imported, failed, pending, or uncertain comment. After `posted` or `already-posted` is saved:
+Do not close an Issue whose intake is `needs-info`, skipped, excluded, or already-imported, or whose comment is failed or uncertain. Complete checks 1 and 2 before the review that includes the close:
 
-1. If comment and close were both part of the same import plan, prepare the close handoff before the review and include it after the comment in one ordered batch. The batch verifies the comment before closing; one `approve` covers the complete displayed plan. If close is a later, separate operation, prepare and approve it separately. Read the target Issue again through miku-scm. If already closed, record `already-closed` with its canonical Issue URL; do not reopen or re-close it.
+1. Read the target Issue again through miku-scm. If already closed, record `already-closed` with its canonical Issue URL; do not reopen or re-close it.
 2. If open, verify the non-receipt Issue source still matches the saved `source_hash`. If it changed, stop and ask the user; do not close stale intake.
-3. For a separate close operation, use `github.issue.close.preflight` for the exact target with reason `completed`, then `github.issue.handoff.review`. Show the complete Issue context and planned close and wait for a separate exact `approve`. Apply through `github.issue.handoff.apply`; never call the low-level close helper directly or combine comment and close into a custom command.
-4. Record `closing` immediately before apply, then record `closed` only after miku-scm verifies the closed state. Save its exact Issue URL, handoff, and attempt references. A miku-scm `not-applied` result is `failed`; unresolved completion is `uncertain`.
+3. When the comment and close belong to the same intake, include the close after the comment in the ordered batch from step 7. One `approve` covers the complete displayed plan; do not ask again. The batch verifies the comment before closing and stops if the comment is not applied. For a close requested later, or when the comment is `already-posted`, use `github.issue.close.preflight` for the exact target with reason `completed`, then `github.issue.handoff.review`. Show the complete Issue context and planned close and wait for its exact `approve`. Apply through `github.issue.handoff.apply`; never call the low-level close helper directly or combine comment and close into a custom command.
+4. Close results can be saved only after the comment is `posted` or `already-posted`. For a batch, save the comment result first, then record `pending`, `closing`, and the verified close result in order. For a separate close, record `pending` if needed and `closing` immediately before apply. Record `closed` only after miku-scm verifies the closed state. Save its exact Issue URL, handoff, and attempt references. A miku-scm `not-applied` result is `failed`; unresolved completion is `uncertain`.
 
 Example verified close result:
 

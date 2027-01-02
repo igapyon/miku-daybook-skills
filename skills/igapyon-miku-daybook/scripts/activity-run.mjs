@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFile
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { createActivity, readActivity, updateActivity } from "../assets/daybook/scripts/activity-files.mjs";
+import { activityProjectRoot, createActivity, readActivity, updateActivity } from "../assets/daybook/scripts/activity-files.mjs";
 
 const bundled = fileURLToPath(new URL("./miku-bpmn.mjs", import.meta.url));
 const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo", dateStyle: "short" }).format(new Date());
@@ -20,7 +20,10 @@ const errors = {
   split_stale_response: "古い応答 ID", split_reconcile_required: "外部処理の照合が必要",
   split_reconcile_unknown: "照合結果が不明", split_invalid_response: "入力が拒否されました",
   split_no_pending_effect: "照合対象なし", split_finished: "実行は完了済み",
-  split_execution_failed: "実行に失敗しました"
+  split_route_failed: "続きの経路を決められません", split_invalid_inputs: "開始時の入力が拒否されました",
+  split_invalid_definition: "定義を利用できません", split_definition_changed: "開始後に定義が変更されました",
+  split_run_not_found: "実行記録がありません", split_locked: "別の処理が使用中、またはロックが残っています",
+  split_usage: "引数が誤っています", split_execution_failed: "実行に失敗しました"
 };
 const safeKey = key => typeof key === "string" && /^[\w.#:-]+$/.test(key) ? key : "工程";
 function invoke(args, cli) {
@@ -57,7 +60,8 @@ function findActivity(repoRoot, pending) {
   }
   for (const name of files.filter(file => /^activity-\d+[a-z]*\.md$/.test(file))) {
     const relativePath = join("activities", pending.date.slice(0, 4), pending.date.slice(0, 7).replace("-", ""), pending.date.replaceAll("-", ""), name);
-    const record = readActivity({ repoRoot, path: relativePath });
+    // An unrelated invalid record must not block saving; updates validate the selected one.
+    const record = readActivity({ repoRoot, path: relativePath, validate: false });
     if (record.content.includes(marker(pending.episode))) return record;
   }
 }
@@ -74,9 +78,9 @@ function save(repoRoot, pending) {
         updateActivity({ repoRoot, path: record.path, expectedSha256: record.sha256, content: addition, append: true });
       } else {
         const content = "---\ntype: activity\ndate: " + pending.date + "\nproject_root: " +
-          JSON.stringify(pending.projectRoot) + "\n---\n\n# BPMN の実行記録\n" + addition;
+          JSON.stringify(activityProjectRoot(repoRoot, pending.projectRoot)) + "\n---\n\n# BPMN の実行記録\n" + addition;
         const result = createActivity({ repoRoot, date: pending.date, content });
-        for (const warning of result.warnings ?? []) console.error("[daybook] " + warning.code);
+        for (const warning of result.warnings ?? []) console.error("[daybook] " + warning);
       }
       return;
     } catch (error) {

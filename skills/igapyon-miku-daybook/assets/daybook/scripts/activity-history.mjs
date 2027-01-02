@@ -3,7 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { activityTitle, compareActivitySuffixes, previousActivityPath, readActivity } from "./activity-files.mjs";
+import {
+  activityTitle, compareActivitySuffixes, previousActivityPath, readActivity, validateActivityRecord,
+} from "./activity-files.mjs";
 import { parseFrontMatter } from "./day-plan.mjs";
 import { assertUniqueRecordPaths, listCanonicalRecordFiles, validateIsoDate } from "./record-paths.mjs";
 
@@ -11,9 +13,28 @@ const usage = "Usage: node scripts/activity-history.mjs list [--date YYYY-MM-DD 
   + "           [--query TEXT] [--project-root DIRECTORY] [--repo-root DIRECTORY]\n"
   + "       node scripts/activity-history.mjs trace --path ACTIVITY.md [--depth N] [--repo-root DIRECTORY]";
 
-function loadActivity(repoRoot, relativePath) {
-  const { content } = readActivity({ repoRoot, path: relativePath });
+// Saved values may be relative to the daybook or absolute, so compare real locations.
+function projectMatcher(repoRoot, projectDirectory) {
+  const project = fs.realpathSync(projectDirectory);
+  if (!fs.statSync(project).isDirectory()) throw new Error("--project-root must be a directory");
+  const matches = new Map();
+  return (saved) => {
+    if (typeof saved !== "string" || !saved.trim()) return false;
+    if (!matches.has(saved)) {
+      let location = path.resolve(repoRoot, saved);
+      try { location = fs.realpathSync(location); } catch { /* The saved project may no longer exist. */ }
+      matches.set(saved, location === project);
+    }
+    return matches.get(saved);
+  };
+}
+
+function loadActivity(repoRoot, relativePath, matchesProject) {
+  const { content } = readActivity({ repoRoot, path: relativePath, validate: false });
   const { frontMatter, body } = parseFrontMatter(content, relativePath);
+  // Another project's invalid record must not hide this project's history.
+  if (matchesProject && !matchesProject(frontMatter.project_root)) return null;
+  validateActivityRecord(relativePath, content);
   const record = { date: frontMatter.date, title: activityTitle(body, relativePath), path: relativePath };
   if (typeof frontMatter.project_root === "string" && frontMatter.project_root.trim()) {
     record.project_root = frontMatter.project_root;
@@ -29,12 +50,7 @@ function listActivities(repoRoot, { date, from, to, query, "project-root": proje
     if (value !== undefined) validateIsoDate(value, "--" + flag);
   }
   if (from && to && from > to) throw new Error("--from must be on or before --to");
-  let projectRoot;
-  if (projectDirectory !== undefined) {
-    const resolvedProject = fs.realpathSync(projectDirectory);
-    if (!fs.statSync(resolvedProject).isDirectory()) throw new Error("--project-root must be a directory");
-    projectRoot = path.relative(repoRoot, resolvedProject).split(path.sep).join("/") || ".";
-  }
+  const matchesProject = projectDirectory === undefined ? undefined : projectMatcher(repoRoot, projectDirectory);
   const candidates = listCanonicalRecordFiles(repoRoot, ["activity"], {
     activityRange: { from: date ?? from, to: date ?? to },
   });
@@ -42,8 +58,9 @@ function listActivities(repoRoot, { date, from, to, query, "project-root": proje
   candidates.sort((left, right) => right.date.localeCompare(left.date) || compareActivitySuffixes(left.suffix, right.suffix));
   const records = [];
   for (const { relativePath } of candidates) {
-    const { record, body } = loadActivity(repoRoot, relativePath);
-    if (projectRoot !== undefined && record.project_root !== projectRoot) continue;
+    const loaded = loadActivity(repoRoot, relativePath, matchesProject);
+    if (!loaded) continue;
+    const { record, body } = loaded;
     if (!query || record.title.includes(query) || body.includes(query)) records.push(record);
   }
   return { records };

@@ -104,18 +104,24 @@ test('alternative decisions reach their intended tasks', t => {
 });
 
 test('operation references resolve in the installed tree', () => {
-  for (const file of ['../../SKILL.md', '../records.md', ...models.map(name => name.replace(/\.bpmn$/,'.md'))]) {
+  const slug = text => text.toLowerCase().replace(/[^a-z0-9 -]/g,'').replaceAll(' ','-');
+  const files = ['../../SKILL.md', '../records.md', ...models.map(name => name.replace(/\.bpmn$/,'.md'))];
+  const sections = new Set(files.flatMap(file => readFileSync(join(root,file),'utf8').split('\n'))
+    .filter(line => /^###+ /.test(line)).map(line => slug(line.replace(/^#+ /,''))));
+  for (const file of files) {
     const document = join(root,file);
     const source = readFileSync(document,'utf8');
     assert.doesNotMatch(source, /(?:operations|[\w-]+-workflow)\.md\b/);
-    for (const [,link] of source.matchAll(/\]\(([^)]+)\)/g)) {
+    for (const [,label,link] of source.matchAll(/\[([^\]]*)\]\(([^)]+)\)/g)) {
       if (link.startsWith('https:') || link.startsWith('../20261119/')) continue;
       const [path,fragment] = link.split('#');
       const target = path ? resolve(document,'..',path) : document;
       assert.ok(existsSync(target), link);
+      if (/^[\w-]+\.md$/.test(label) && path) assert.equal(label, path.split('/').pop(), `${file}: ${link}`);
       if (fragment) {
+        if (sections.has(slug(label))) assert.equal(slug(label), fragment, `${file}: ${link}`);
         const headings = readFileSync(target,'utf8').split('\n').filter(line=>line.startsWith('#'));
-        assert.ok(headings.some(line=>line.replace(/^#+ /,'').toLowerCase().replace(/[^a-z0-9 -]/g,'').replaceAll(' ','-')===fragment), link);
+        assert.ok(headings.some(line=>slug(line.replace(/^#+ /,''))===fragment), link);
       }
     }
   }

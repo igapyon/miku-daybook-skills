@@ -2,7 +2,7 @@
 
 # todo の完了・中止・引き継ぎ [miku:bpmn:process:TodoDisposition]
 
-既存の todo の状態変更を進めます。
+既存の todo の進捗更新、再開、完了、中止、引き継ぎを進めます。
 
 ## todo の状態変更 [miku:bpmn:startEvent:Start]
 
@@ -10,7 +10,7 @@
 
 ## 対象と変更内容の確認 [miku:bpmn:task:Inspect]
 
-保存済み todo を読み、ID、現在の状態、残作業、依頼の範囲を既存の TodoDisposition.md で確認します。完了・中止は update、task への全部または一部の引き継ぎは transfer、対象や変更内容が未確定または変更済みなら stop を返します。
+保存済み todo を読み、ID、現在の状態、残作業、依頼の範囲を既存の TodoDisposition.md で確認します。進捗や残作業の更新、再開、完了、中止は update、task への全部または一部の引き継ぎは transfer、対象や変更内容が未確定または変更済みなら stop を返します。
 
 ```miku
 output_schema: {type: object, properties: {route: {enum: [update, transfer, stop]}}, required: [route]}
@@ -82,7 +82,7 @@ Apply TaskRegistration / Add a task or TaskUpdate / Update a task to the selecte
 
 ## todo の状態と履歴を更新 [miku:bpmn:task:Update]
 
-直前に todo を読み直して変更を照合します。完了は done、中止は cancelled、残作業全体の引き継ぎは transferred とし、一部のみの引き継ぎでは open のまま残作業を記載します。日付と理由を残し、必要な参照へリンクします。task の保存後に失敗した場合は、保存済み task と保留中の todo 更新を報告して停止します。
+直前に todo を読み直して変更を照合します。進捗や残作業の更新では open を保ち、再開は残作業が改めて生じたことを確認して open に戻します。完了は done、中止は cancelled、残作業全体の引き継ぎは transferred とし、一部のみの引き継ぎでは open のまま残作業を記載します。日付と理由を残し、必要な参照へリンクします。task の保存後に失敗した場合は、保存済み task と保留中の todo 更新を報告して停止します。
 
 ### Create, update, and execute
 

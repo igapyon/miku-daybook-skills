@@ -47,7 +47,7 @@ node "$runtime_update_dir/miku-bpmn.mjs" split-run start development/bpmn/Runtim
 
 各工程を実施し、同じ CLI と run directory で `split-run respond` を実行します。CLI が起動できない場合は、原因を確認してから以下の手順を使用できます。途中で作業を止めた場合は、現在のファイルと run の状態を照合してから再開します。
 
-1. [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) から、採用する版の `miku-bpmn-<version>.zip` を取得します。現在の取得元は [v0.8.6 の配布 ZIP](https://github.com/igapyon/miku-bpmn/releases/download/v0.8.6/miku-bpmn-0.8.6.zip) です。
+1. [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) から、採用する版の `miku-bpmn-<version>.zip` を取得します。現在の取得元は [v0.8.8 の配布 ZIP](https://github.com/igapyon/miku-bpmn/releases/download/v0.8.8/miku-bpmn-0.8.8.zip) です。
 2. ZIP 直下の `miku-bpmn.mjs` を `skills/igapyon-miku-daybook/scripts/` に配置し、`node <CLIのパス> --version` の出力と CLI ファイルの SHA-256 を `package.json` の `bpmnRuntime` に記録します。
 3. README と SKILL.md の同梱版を更新します。`node scripts/check-runtime.mjs` で版と SHA-256 を照合します。配布 ZIP のビルドでは、この照合に続いて BPMN 定義も検査します。
 
@@ -73,7 +73,7 @@ npm run build:bundle:zip
 - 「daybook を使って」で Ready まで進み、設定だけを読みます。「前回どこまで？」では project の候補と確認範囲を表示します。複数候補なら選択を待ちます。
 - 「ここから記録しないで」の後に作業し、記録を再開します。区間内の内容が次の保存からも除かれることを確認します。「ここまでを記録」で同じ記録を再指定し、保存済みのパスを確認します。
 - 「todo の一部を task にして」で保存直後に中断し、再開後に引き継ぎ先が一つで残作業が open になることを確認します。
-- Issue の模擬応答でローカル適用後の中断、コメント拒否、送信結果不明、コメント反映済み、close のみ拒否を再現します。保留中の応答 ID と証跡で再開し、二重適用と未承認の送信がないことを確認します。
+- Issue の模擬応答でローカル適用後の中断、コメント拒否、送信結果不明、コメント反映済み、一括適用でコメント後に close が止まった場合、後から依頼した close の拒否を再現します。保留中の応答 ID と証跡で再開し、二重適用と未承認の送信がないことを確認します。
 
 ### 移行対応表
 

@@ -30,13 +30,13 @@ output_schema: {type: object, properties: {route: {enum: [ActivityHistory, Gener
 - WeeklyMaintenance — 週次 task の保守
 - ScheduleMaintenance — schedule の登録・変更・中止
 - TaskRegistration — task の新規登録
-- TodoDisposition — todo の完了・中止・引き継ぎ
+- TodoDisposition — todo の進捗更新・再開・完了・中止・引き継ぎ
 
 通常の会話、activity 記録のみ、説明、作業は conversation。
 
 For a named waypoint use ActivityHistory only for explicit legacy access. Use TaskUpdate for task schema migrations only on explicit request. For topic lookup select conversation and read only TopicMaintenance / Location and discovery. Use TodoDisposition for execution when a state change is authorized. For activity-only or explanation requests use conversation. Apply user file restrictions before any child call.
 
-Use the [record schema](../../records.md). If the project root changes, repeat DaybookStartup root and settings tasks for that location. Apply topic context and check the current request before routing. Handle task consolidation under TaskRegistration, explicit task migrations under TaskUpdate, and each explicit weekly registration or rollover under WeeklyMaintenance. For todo completion, cancellation or handoff use TodoDisposition. For ordinary URL intake use UrlReview. For an explicit URL lookup choose only UrlTaskLookup.
+Use the [record schema](../../records.md). If the project root changes, repeat DaybookStartup root and settings tasks for that location. Apply topic context and check the current request before routing. Handle task consolidation under TaskRegistration, explicit task migrations under TaskUpdate, and each explicit weekly registration or rollover under WeeklyMaintenance. For todo progress, reopening, completion, cancellation or handoff use TodoDisposition. For ordinary URL intake use UrlReview. For an explicit URL lookup choose only UrlTaskLookup.
 
 ### Task and activity responsibilities
 

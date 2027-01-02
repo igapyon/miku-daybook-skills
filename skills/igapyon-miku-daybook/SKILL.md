@@ -53,7 +53,7 @@ Weekly recurrence is maintained only for an explicit weekly-task registration or
 
 ## Startup and request routing
 
-When daybook is first invoked for use in the current context, run `DaybookStartup`, including when no operation is requested. Use Node.js 22+ and the bundled miku-bpmn 0.8.6 CLI at `scripts/miku-bpmn.mjs` relative to this SKILL.md. Resolve all BPMN paths relative to the directory containing this SKILL.md. Use absolute paths. Start with `references/bpmn/startup-bpmn/DaybookStartup.bpmn`. The distribution contains both the CLI and the definitions. Running daybook requires no miku-bpmn-skills installation or sibling checkout. Finish active BPMN runs before upgrading the skill. Resuming runs across versions is not guaranteed. The bundled CLI comes from the ZIP attached to the matching [miku-bpmn release](https://github.com/igapyon/miku-bpmn/releases/tag/v0.8.6).
+When daybook is first invoked for use in the current context, run `DaybookStartup`, including when no operation is requested. Use Node.js 22+ and the bundled miku-bpmn 0.8.8 CLI at `scripts/miku-bpmn.mjs` relative to this SKILL.md. Resolve all BPMN paths relative to the directory containing this SKILL.md. Use absolute paths. Start with `references/bpmn/startup-bpmn/DaybookStartup.bpmn`. The distribution contains both the CLI and the definitions. Running daybook requires no miku-bpmn-skills installation or sibling checkout. Finish active BPMN runs before upgrading the skill. Resuming runs across versions is not guaranteed. The bundled CLI comes from the ZIP attached to the matching [miku-bpmn release](https://github.com/igapyon/miku-bpmn/releases/tag/v0.8.8).
 
 Start with `node BPMN_CLI split-run start BPMN_FILE --definition-root ABSOLUTE_BPMN_DIRECTORY --run-dir RUN_DIR --work-dir LAUNCH_ROOT`, using the resolved absolute paths and a fresh run directory in an ignored workplace or system temporary directory. Follow the task instructions and carry the resolved roots and settings in the conversation context. Return `{"route":"ready"}` for a standalone invocation and `{"route":"dispatch"}` for a concrete operation. Reply to each completed task with `split-run respond RUN_ID RESPONSE_ID --value JSON --run-dir RUN_DIR`, using `{}` when the task has no declared output. At the dispatch step, finish startup and continue with the DaybookRequest. For a standalone invocation, finish the ready route and wait.
 
@@ -86,15 +86,15 @@ ordinary command. Agent-written notes still cover direct tools and decisions
 from conversation. A reporting failure does not authorize repeating the
 workflow operation. A subsequent detailed invocation using the same journal
 retries pending saves. Inspect the reported save status before final reply.
-The bundled runtime supports history-based capture. A newer compatible runtime
-can be selected with `--cli` to include classified split-run errors.
+The bundled runtime supports history-based capture and classified split-run
+errors. Use `--cli` only to select another compatible runtime.
 
 
 Use `references/bpmn` as the definition root. Use the startup command with the same definition root and a fresh run directory for each new top-level run. Resolve the .bpmn file beside the listed .md file. Read the entire active section through the next miku task or flow anchor, including its nested headings. Resolve process IDs using the paths below. Read the companion Markdown for the active task and its linked sections. Resolve bare reference names from references/ and script paths from the skill directory unless a repository command is specified.
 
 For every waiting task read the paired file at `next.source.file` and apply the section matching the task ID, including the technical instructions below the contract. Use the Markdown links to locate additional constraints as needed.
 
-After startup dispatch and on each new active request, start DaybookRequest with the resolved daybook root as work directory. Use the launch root while resolving a missing location. Keep the same run across waits and resume with its pending response ID. A successful child returns to the parent automatically. Complete each task only after its stated checks succeed. On interruption inspect saved files and external receipts before retrying. Preserve separate comment and close approvals.
+After startup dispatch and on each new active request, start DaybookRequest with the resolved daybook root as work directory. Use the launch root while resolving a missing location. Keep the same run across waits and resume with its pending response ID. A successful child returns to the parent automatically. Complete each task only after its stated checks succeed. On interruption inspect saved files and external receipts before retrying. For Issue intake, one approval covers a comment and close reviewed together; a close requested later needs its own.
 
 Use ActivityCapture at meaningful checkpoints during work, at explicit recording requests, on topic changes, and before pause or session end. Carry forward recording mode, exclusions and unsaved material. Explicit read-only and file restrictions take precedence. The request's final checkpoint is built in. If the runtime or definition is unavailable, identify it, use the paired instructions for available ordinary operations and report pending activity saves. For intermediate saves pass the verified activity path back to the waiting task. Follow [record formats](references/records.md).
 

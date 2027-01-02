@@ -94,6 +94,28 @@ test("list validates placement only within the selected activity dates", (t) => 
   assert.match(cli(repo, ["list", "--date", "2026-11-18"], 1).error, /PATH_OUTSIDE_REPO/);
 });
 
+test("list matches relative and absolute project paths and ignores other invalid records", (t) => {
+  const root = workspace(t);
+  const repo = path.join(root, "daybook");
+  const project = path.join(root, "Project");
+  for (const directory of [repo, project, path.join(root, "Other")]) fs.mkdirSync(directory);
+  const save = (suffix, projectRoot, date = later) => {
+    const file = activityPath(later, suffix);
+    write(repo, file, date, "# " + suffix);
+    const target = path.join(repo, file);
+    fs.writeFileSync(target, fs.readFileSync(target, "utf8")
+      .replace("type: activity\n", "type: activity\nproject_root: " + JSON.stringify(projectRoot) + "\n"));
+    return file;
+  };
+  const expected = [save("aaa", "../Project"), save("aab", project), save("aac", "../Project/")];
+  save("aad", "../Other", early);
+  save("aae", path.join(root, "Removed"));
+  const args = ["list", "--date", later, "--project-root", project];
+  assert.deepEqual(cli(repo, args).records.map((record) => record.path), expected);
+  const invalid = save("aaf", project, early);
+  assert.match(cli(repo, args, 1).error, new RegExp(path.basename(invalid)));
+});
+
 test("trace returns the selected lineage in link order and does not alter the records", (t) => {
   const repo = workspace(t);
   const b = activityPath(later, "aaa");
