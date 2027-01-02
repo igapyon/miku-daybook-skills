@@ -1,0 +1,25 @@
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:miku-daybook:development">
+  <bpmn:process id="RuntimeUpdate" name="同梱 BPMN ランタイムの更新">
+    <bpmn:startEvent id="Start" name="更新依頼"/>
+    <bpmn:task id="Prepare" name="取得と更新前の確認"/>
+    <bpmn:exclusiveGateway id="Prepared" name="準備結果"/>
+    <bpmn:task id="Apply" name="同梱ファイルの更新"/>
+    <bpmn:exclusiveGateway id="Applied" name="更新結果"/>
+    <bpmn:task id="Verify" name="整合性と配布 ZIP の検証"/>
+    <bpmn:exclusiveGateway id="Verified" name="検証結果"/>
+    <bpmn:endEvent id="Done" name="更新完了"/>
+    <bpmn:endEvent id="Unchanged" name="導入済み"/>
+    <bpmn:endEvent id="Hold" name="更新保留"/>
+    <bpmn:sequenceFlow id="Flow1" sourceRef="Start" targetRef="Prepare"/>
+    <bpmn:sequenceFlow id="Flow2" sourceRef="Prepare" targetRef="Prepared"/>
+    <bpmn:sequenceFlow id="Flow3" sourceRef="Prepared" targetRef="Apply" name="ready"><bpmn:conditionExpression>Prepare.status == "ready"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="Prepared" targetRef="Unchanged" name="current"><bpmn:conditionExpression>Prepare.status == "current"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="Prepared" targetRef="Hold" name="blocked"><bpmn:conditionExpression>Prepare.status == "blocked"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow6" sourceRef="Apply" targetRef="Applied"/>
+    <bpmn:sequenceFlow id="Flow7" sourceRef="Applied" targetRef="Verify" name="applied"><bpmn:conditionExpression>Apply.status == "applied"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow8" sourceRef="Applied" targetRef="Hold" name="blocked"><bpmn:conditionExpression>Apply.status == "blocked"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow9" sourceRef="Verify" targetRef="Verified"/>
+    <bpmn:sequenceFlow id="Flow10" sourceRef="Verified" targetRef="Done" name="passed"><bpmn:conditionExpression>Verify.status == "passed"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow11" sourceRef="Verified" targetRef="Hold" name="failed"><bpmn:conditionExpression>Verify.status == "failed"</bpmn:conditionExpression></bpmn:sequenceFlow>
+  </bpmn:process>
+</bpmn:definitions>

@@ -53,7 +53,7 @@ Weekly recurrence is maintained only for an explicit weekly-task registration or
 
 ## Startup and request routing
 
-When daybook is first invoked for use in the current context, run `DaybookStartup`, including when no operation is requested. Use Node.js 22+ and the bundled miku-bpmn 0.8.3 CLI at `scripts/miku-bpmn.mjs` relative to this SKILL.md. Resolve all BPMN paths relative to the directory containing this SKILL.md. Use absolute paths. Start with `references/bpmn/startup-bpmn/DaybookStartup.bpmn`. The distribution contains both the CLI and the definitions. Running daybook requires no miku-bpmn-skills installation or sibling checkout. Finish active BPMN runs before upgrading the skill. Resuming runs across versions is not guaranteed. The bundled CLI comes from the ZIP attached to the matching [miku-bpmn release](https://github.com/igapyon/miku-bpmn/releases/tag/v0.8.3).
+When daybook is first invoked for use in the current context, run `DaybookStartup`, including when no operation is requested. Use Node.js 22+ and the bundled miku-bpmn 0.8.6 CLI at `scripts/miku-bpmn.mjs` relative to this SKILL.md. Resolve all BPMN paths relative to the directory containing this SKILL.md. Use absolute paths. Start with `references/bpmn/startup-bpmn/DaybookStartup.bpmn`. The distribution contains both the CLI and the definitions. Running daybook requires no miku-bpmn-skills installation or sibling checkout. Finish active BPMN runs before upgrading the skill. Resuming runs across versions is not guaranteed. The bundled CLI comes from the ZIP attached to the matching [miku-bpmn release](https://github.com/igapyon/miku-bpmn/releases/tag/v0.8.6).
 
 Start with `node BPMN_CLI split-run start BPMN_FILE --definition-root ABSOLUTE_BPMN_DIRECTORY --run-dir RUN_DIR --work-dir LAUNCH_ROOT`, using the resolved absolute paths and a fresh run directory in an ignored workplace or system temporary directory. Follow the task instructions and carry the resolved roots and settings in the conversation context. Return `{"route":"ready"}` for a standalone invocation and `{"route":"dispatch"}` for a concrete operation. Reply to each completed task with `split-run respond RUN_ID RESPONSE_ID --value JSON --run-dir RUN_DIR`, using `{}` when the task has no declared output. At the dispatch step, finish startup and continue with the DaybookRequest. For a standalone invocation, finish the ready route and wait.
 
@@ -69,6 +69,26 @@ Use `workplace/YYYYMMDD/` under the project root for temporary work files by def
 Keep files needed to resume or recover work available until that work is complete. For durable storage, follow [RetainMaterial](references/bpmn/operation-bpmn/RetainMaterial.md#durable-references-and-undecided-storage).
 
 ## Active requests and checkpoints
+
+For a top-level Detailed Activity Mode BPMN run, invoke `scripts/activity-run.mjs`
+through Node.js with `--detailed --daybook-root DAYBOOK --project-root PROJECT
+--journal-dir JOURNAL -- OPERATION ARGS`. Use absolute paths. Keep JOURNAL in a
+separate ignored or temporary directory for the episode and reuse it for
+continuation. Pass the original explicit `--run-dir` to split-run operations
+except resume, which reads its run directory from the handoff. Pass
+`--activity RELATIVE_PATH` to append to an existing same-day episode. When the
+wrapper creates the activity, locate it in the date directory by the BPMN
+record heading and continue manual supplements there. At a day boundary
+omit an older activity path so the current day gets its own record.
+In Checkpoint Mode or during an interval excluded from recording, use the
+ordinary split-run command. Keep ActivitySave and its internal calls on the
+ordinary command. Agent-written notes still cover direct tools and decisions
+from conversation. A reporting failure does not authorize repeating the
+workflow operation. A subsequent detailed invocation using the same journal
+retries pending saves. Inspect the reported save status before final reply.
+The bundled runtime supports history-based capture. A newer compatible runtime
+can be selected with `--cli` to include classified split-run errors.
+
 
 Use `references/bpmn` as the definition root. Use the startup command with the same definition root and a fresh run directory for each new top-level run. Resolve the .bpmn file beside the listed .md file. Read the entire active section through the next miku task or flow anchor, including its nested headings. Resolve process IDs using the paths below. Read the companion Markdown for the active task and its linked sections. Resolve bare reference names from references/ and script paths from the skill directory unless a repository command is specified.
 
