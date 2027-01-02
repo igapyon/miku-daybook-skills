@@ -37,7 +37,17 @@ SHAで固定して、同じスキルディレクトリを取得します。
 
 ## BPMN ランタイムの更新
 
-1. [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) から、採用する版の `miku-bpmn-<version>.zip` を取得します。現在の取得元は [v0.8.3 の配布 ZIP](https://github.com/igapyon/miku-bpmn/releases/download/v0.8.3/miku-bpmn-0.8.3.zip) です。
+同梱版の更新は [RuntimeUpdate](development/bpmn/RuntimeUpdate.md) を実行します。project root で、現在同梱している CLI を一時ディレクトリへコピーし、更新の完了までそのコピーでプロセスを進めます。更新によって実行中の CLI が切り替わるのを防ぎます。
+
+```sh
+runtime_update_dir=$(mktemp -d)
+cp skills/igapyon-miku-daybook/scripts/miku-bpmn.mjs "$runtime_update_dir/"
+node "$runtime_update_dir/miku-bpmn.mjs" split-run start development/bpmn/RuntimeUpdate.bpmn --run-dir "$runtime_update_dir/runs" --work-dir "$PWD"
+```
+
+各工程を実施し、同じ CLI と run directory で `split-run respond` を実行します。CLI が起動できない場合は、原因を確認してから以下の手順を使用できます。途中で作業を止めた場合は、現在のファイルと run の状態を照合してから再開します。
+
+1. [miku-bpmn の公式 Release](https://github.com/igapyon/miku-bpmn/releases) から、採用する版の `miku-bpmn-<version>.zip` を取得します。現在の取得元は [v0.8.6 の配布 ZIP](https://github.com/igapyon/miku-bpmn/releases/download/v0.8.6/miku-bpmn-0.8.6.zip) です。
 2. ZIP 直下の `miku-bpmn.mjs` を `skills/igapyon-miku-daybook/scripts/` に配置し、`node <CLIのパス> --version` の出力と CLI ファイルの SHA-256 を `package.json` の `bpmnRuntime` に記録します。
 3. README と SKILL.md の同梱版を更新します。`node scripts/check-runtime.mjs` で版と SHA-256 を照合します。配布 ZIP のビルドでは、この照合に続いて BPMN 定義も検査します。
 

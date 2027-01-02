@@ -1,0 +1,45 @@
+%% Generated from BPMN
+%% miku:anchor RuntimeUpdate
+flowchart TD
+%% miku:anchor Start
+    n0(("更新依頼"))
+%% miku:anchor Prepare
+    n1["取得と更新前の確認"]
+%% miku:anchor Prepared
+    n2{"準備結果"}
+%% miku:anchor Apply
+    n3["同梱ファイルの更新"]
+%% miku:anchor Applied
+    n4{"更新結果"}
+%% miku:anchor Verify
+    n5["整合性と配布 ZIP の検証"]
+%% miku:anchor Verified
+    n6{"検証結果"}
+%% miku:anchor Done
+    n7(("更新完了"))
+%% miku:anchor Unchanged
+    n8(("導入済み"))
+%% miku:anchor Hold
+    n9(("更新保留"))
+%% miku:anchor Flow1
+    n0 --> n1
+%% miku:anchor Flow2
+    n1 --> n2
+%% miku:anchor Flow3
+    n2 -->|"ready"| n3
+%% miku:anchor Flow4
+    n2 -->|"current"| n8
+%% miku:anchor Flow5
+    n2 -->|"blocked"| n9
+%% miku:anchor Flow6
+    n3 --> n4
+%% miku:anchor Flow7
+    n4 -->|"applied"| n5
+%% miku:anchor Flow8
+    n4 -->|"blocked"| n9
+%% miku:anchor Flow9
+    n5 --> n6
+%% miku:anchor Flow10
+    n6 -->|"passed"| n7
+%% miku:anchor Flow11
+    n6 -->|"failed"| n9

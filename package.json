@@ -1,6 +1,6 @@
 {
   "name": "miku-daybook-skills",
-  "version": "0.10.5",
+  "version": "0.10.6",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "npm run test:daybook",
-    "test:daybook": "node --test skills/igapyon-miku-daybook/assets/daybook/scripts/*.test.mjs scripts/daybook-runtime.test.mjs scripts/daybook-bpmn.test.mjs",
+    "test:daybook": "node --test skills/igapyon-miku-daybook/assets/daybook/scripts/*.test.mjs scripts/daybook-runtime.test.mjs scripts/daybook-bpmn.test.mjs scripts/daybook-activity-run.test.mjs",
     "build:daybook-yaml-runtime": "node scripts/build-daybook-yaml-runtime.mjs",
     "check:daybook-yaml-runtime": "node scripts/build-daybook-yaml-runtime.mjs --check",
     "test:daybook-yaml-compatibility": "node --test scripts/daybook-yaml-compatibility.test.mjs",
@@ -20,7 +20,7 @@
     "yaml": "2.9.1"
   },
   "bpmnRuntime": {
-    "version": "0.8.3",
-    "sha256": "669fc3c1a17797fc73de9612383ee8dd2414c7314b2045165fdeb2c66037f862"
+    "version": "0.8.6",
+    "sha256": "472f0864f6a65aaa1b14265e524d678ab539a27f4aa2539b4fec546667705fe9"
   }
 }
